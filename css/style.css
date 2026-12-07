@@ -43,6 +43,12 @@ html, body {
   z-index: 1;
 }
 
+/* Realistic cloud interior whiteout mist */
+#cloud-whiteout-overlay {
+  background: radial-gradient(circle at 50% 48%, rgba(255, 253, 249, 0.98) 0%, rgba(244, 247, 252, 0.94) 55%, rgba(226, 232, 240, 0.9) 100%);
+  will-change: opacity;
+}
+
 /* Glassmorphism panels */
 .glass-card {
   background: var(--glass-bg);
@@ -117,6 +123,49 @@ html, body {
 
 .voice-bubble {
   animation: bubbleFloat 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Funny Cartoon APA Face Animations */
+@keyframes shiver {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px) rotate(-1deg); }
+  75% { transform: translateX(3px) rotate(1deg); }
+}
+.animate-shiver {
+  animation: shiver 0.18s infinite ease-in-out;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg) scale(1.04); }
+  75% { transform: rotate(5deg) scale(1.04); }
+}
+.animate-wiggle {
+  animation: wiggle 0.6s infinite ease-in-out;
+}
+
+@keyframes bounceShort {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+.animate-bounce-short {
+  animation: bounceShort 1.2s infinite ease-in-out;
+}
+
+@keyframes pulseGentle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.animate-pulse-gentle {
+  animation: pulseGentle 1.6s infinite ease-in-out;
+}
+
+@keyframes modalPopIn {
+  0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.popup-card-active {
+  animation: modalPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 /* Custom scrollbars */

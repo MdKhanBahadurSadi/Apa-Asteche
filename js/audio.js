@@ -49,6 +49,43 @@ export class SoundEngine {
     this.playTone(130, 0.28, 'square', 0.1, 0.12);
   }
 
+  playPopSound() {
+    const ctx = this.ensureAudioContext();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(750, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.08);
+    } catch (_) {}
+  }
+
+  playBoingSound() {
+    const ctx = this.ensureAudioContext();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(580, ctx.currentTime + 0.12);
+      osc.frequency.linearRampToValueAtTime(480, ctx.currentTime + 0.22);
+      gain.gain.setValueAtTime(0.16, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.22);
+    } catch (_) {}
+  }
+
   playVoiceMessageChime() {
     this.playTone(523.25, 0.14, 'sine', 0.1, 0);
     this.playTone(659.25, 0.14, 'sine', 0.1, 0.12);

@@ -7,7 +7,8 @@ import {
   matSareeWhite,
   matSareeLightGreen,
   matSuitcaseBrown,
-  createCapsuleMesh
+  createCapsuleMesh,
+  createSareeClothTexture
 } from './textures.js';
 
 const THREE = window.THREE;
@@ -60,25 +61,25 @@ export function createApaCharacter() {
   anchalSash.rotation.set(0.45, 0.35, -0.75);
   bodyGroup.add(anchalSash);
 
-  // Flowing saree pallu/end fabric that ripples in the wind
+  // Flowing saree pallu/end fabric (subdivided cloth mesh for natural wind wave physics)
   const sareeFlowGroup = new THREE.Group();
-  sareeFlowGroup.position.set(-0.36, 0.85, -0.1);
-  const palluMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(0.75, 0.04, 0.44),
-    matSareeWhite
-  );
-  palluMesh.position.set(-0.35, -0.05, -0.1);
-  palluMesh.rotation.z = 0.22;
+  sareeFlowGroup.position.set(-0.34, 0.85, -0.1);
+  const sareeClothTex = createSareeClothTexture();
+  const sareeClothGeo = new THREE.PlaneGeometry(1.05, 0.52, 14, 4);
+  // Shift geometry so X=0 is pinned at shoulder and extends to -1.05 behind her
+  sareeClothGeo.translate(-0.525, 0, 0);
+  sareeClothGeo.rotateX(Math.PI / 2);
+  const sareeClothBasePos = new Float32Array(sareeClothGeo.attributes.position.array);
+  const sareeClothMat = new THREE.MeshStandardMaterial({
+    map: sareeClothTex,
+    roughness: 0.55,
+    side: THREE.DoubleSide
+  });
+  const palluMesh = new THREE.Mesh(sareeClothGeo, sareeClothMat);
+  palluMesh.position.set(0, -0.02, -0.06);
+  palluMesh.rotation.z = 0.16;
   palluMesh.castShadow = true;
   sareeFlowGroup.add(palluMesh);
-
-  const palluGreenEdge = new THREE.Mesh(
-    new THREE.BoxGeometry(0.76, 0.055, 0.07),
-    matSareeLightGreen
-  );
-  palluGreenEdge.position.set(-0.35, -0.05, -0.31);
-  palluGreenEdge.rotation.z = 0.22;
-  sareeFlowGroup.add(palluGreenEdge);
   bodyGroup.add(sareeFlowGroup);
 
   // Left arm (holding small brown suitcase)
@@ -202,6 +203,21 @@ export function createApaCharacter() {
   backBob.castShadow = true;
   headGroup.add(backBob);
 
+  // Subtle wind-fluttering back hair strands
+  const hairFlowGeo = new THREE.PlaneGeometry(0.56, 0.34, 8, 3);
+  hairFlowGeo.translate(-0.28, 0, 0);
+  const hairFlowBasePos = new Float32Array(hairFlowGeo.attributes.position.array);
+  const hairFlowMat = new THREE.MeshStandardMaterial({
+    color: 0x2f3542,
+    roughness: 0.65,
+    side: THREE.DoubleSide
+  });
+  const hairFlowMesh = new THREE.Mesh(hairFlowGeo, hairFlowMat);
+  hairFlowMesh.position.set(-0.32, -0.05, -0.32);
+  hairFlowMesh.rotation.y = 0.45;
+  hairFlowMesh.castShadow = true;
+  headGroup.add(hairFlowMesh);
+
   // Eyebrows (expressive, warm, confident arch)
   const browL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.04), matHairGreyBlack);
   browL.position.set(-0.22, 0.14, 0.61);
@@ -308,6 +324,10 @@ export function createApaCharacter() {
     head: headGroup,
     waveArm: rightWaveGroup,
     sareeFlow: sareeFlowGroup,
+    sareeClothGeo,
+    sareeClothBasePos,
+    hairFlowGeo,
+    hairFlowBasePos,
     suitcase: suitcaseGroup
   };
 }

@@ -1,4 +1,4 @@
-import { GAME_STATE, state, keys, DHAKA_AIRPORT_X } from './config.js';
+import { GAME_STATE, state, keys, GOPALGANJ_AIRPORT_X } from './config.js';
 import { soundEngine } from './audio.js';
 import {
   renderer,
@@ -10,7 +10,7 @@ import {
   smokeParticles,
   confettiParticles,
   delhiOfficials,
-  dhakaSupporters,
+  gopalganjSupporters,
   updateDayNightCycle,
   spawnEngineSmoke
 } from './environment.js';
@@ -23,9 +23,10 @@ import {
   triggerObstacleCollision,
   updateHUD,
   startScene1Delhi,
-  enterScene3DhakaUTurn
+  enterScene3GopalganjUTurn
 } from './gameplay.js';
 import { initControls } from './controls.js';
+import { popupSystem } from './popupSystem.js';
 
 const THREE = window.THREE;
 
@@ -59,8 +60,8 @@ function animate() {
     off.group.position.y = -3.4 + Math.abs(Math.sin(t * 3.5 + off.phase)) * 0.08;
   });
 
-  // Animate Dhaka supporters cheering in Scene 3
-  dhakaSupporters.forEach((sup) => {
+  // Animate Gopalganj supporters cheering in Scene 3
+  gopalganjSupporters.forEach((sup) => {
     sup.group.position.y = sup.baseY + Math.abs(Math.sin(t * 6 + sup.phase)) * 0.24;
     sup.flower.rotation.z = Math.sin(t * 8 + sup.phase) * 0.45;
   });
@@ -247,9 +248,9 @@ function animate() {
     camera.lookAt(camera.position.x + 1.5, camera.position.y - 0.5, 0);
 
     if (playerPlane.group.position.x >= endX) {
-      enterScene3DhakaUTurn(playerPlane);
+      enterScene3GopalganjUTurn(playerPlane);
     }
-  } else if (state.scene === GAME_STATE.SCENE3_DHAKA_UTURN) {
+  } else if (state.scene === GAME_STATE.SCENE3_GOPALGANJ_UTURN) {
     updateDayNightCycle(1.0, hudElements);
     state.uTurnElapsed += dt;
 
@@ -266,6 +267,12 @@ function animate() {
       playerPlane.group.position.x -= 11.5 * dt;
       playerPlane.group.position.y = 5.4 + Math.sin(t * 4.5) * 0.25;
 
+      // Sad / funny head movement for 3D APA character while returning to Delhi
+      if (playerPlane.apa && playerPlane.apa.head) {
+        playerPlane.apa.head.rotation.z = Math.sin(t * 5.5) * 0.14;
+        playerPlane.apa.head.rotation.x = 0.16 + Math.sin(t * 3.2) * 0.06;
+      }
+
       if (state.smokeTimer <= 0) {
         state.smokeTimer = 0.1;
         spawnEngineSmoke(playerPlane.group.position);
@@ -273,7 +280,7 @@ function animate() {
       state.smokeTimer -= dt;
     }
 
-    const camFocusX = THREE.MathUtils.clamp(playerPlane.group.position.x, DHAKA_AIRPORT_X - 24, DHAKA_AIRPORT_X + 6);
+    const camFocusX = THREE.MathUtils.clamp(playerPlane.group.position.x, GOPALGANJ_AIRPORT_X - 24, GOPALGANJ_AIRPORT_X + 6);
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, camFocusX, 1 - Math.exp(-4.5 * dt));
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, 3.8, 1 - Math.exp(-4.5 * dt));
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, 26.5, 1 - Math.exp(-4.5 * dt));
@@ -283,7 +290,7 @@ function animate() {
     const finalScoreValueEl = document.getElementById('final-score-value');
     if (state.uTurnElapsed > 1.35 && scene3OverlayEl && scene3OverlayEl.classList.contains('hidden')) {
       if (finalScoreValueEl) finalScoreValueEl.textContent = state.score.toString();
-      scene3OverlayEl.classList.remove('hidden');
+      popupSystem.startSequence();
     }
   }
 
@@ -307,12 +314,13 @@ window.addEventListener('load', () => {
   const loadingStatus = document.getElementById('loading-status-text');
 
   initControls(playerPlane);
+  popupSystem.init(playerPlane);
   startScene1Delhi(playerPlane);
   animate();
 
   setTimeout(() => {
     if (loadingBar) loadingBar.style.width = '65%';
-    if (loadingStatus) loadingStatus.textContent = 'Painting "APA ASTECHE" fuselage & Dhaka crowd...';
+    if (loadingStatus) loadingStatus.textContent = 'Painting "APA ASTECHE" fuselage & Gopalganj crowd...';
   }, 250);
 
   setTimeout(() => {

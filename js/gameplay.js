@@ -2,6 +2,7 @@ import { GAME_STATE, state } from './config.js';
 import { createSignTexture, matBDRed, matBDGreen, matGold } from './textures.js';
 import { worldGroup, spawnConfettiBurst } from './environment.js';
 import { soundEngine } from './audio.js';
+import { popupSystem } from './popupSystem.js';
 
 const THREE = window.THREE;
 
@@ -306,7 +307,7 @@ export function triggerObstacleCollision(obs, playerPlane) {
   state.velocityY = obs.mode === 'rising' ? 4.5 : -3.5;
 
   if (state.lives <= 0 && state.scene === GAME_STATE.SCENE2_FLYING) {
-    enterScene3DhakaUTurn(playerPlane);
+    enterScene3GopalganjUTurn(playerPlane);
   }
 }
 
@@ -322,6 +323,7 @@ export function startScene1Delhi(playerPlane) {
   state.confettiSpawned = false;
 
   clearDynamicEntities();
+  popupSystem.stopSequence();
 
   if (playerPlane) {
     playerPlane.group.rotation.set(0, 0, 0);
@@ -351,6 +353,9 @@ export function startScene2Flight(playerPlane) {
   state.uTurnStarted = false;
   state.confettiSpawned = false;
 
+  clearDynamicEntities();
+  popupSystem.stopSequence();
+
   if (playerPlane) {
     playerPlane.wheels.visible = false;
     playerPlane.group.position.set(-4, 3.8, 0);
@@ -368,9 +373,9 @@ export function startScene2Flight(playerPlane) {
   updateHUD();
 }
 
-export function enterScene3DhakaUTurn(playerPlane) {
-  if (state.scene === GAME_STATE.SCENE3_DHAKA_UTURN) return;
-  state.scene = GAME_STATE.SCENE3_DHAKA_UTURN;
+export function enterScene3GopalganjUTurn(playerPlane) {
+  if (state.scene === GAME_STATE.SCENE3_GOPALGANJ_UTURN) return;
+  state.scene = GAME_STATE.SCENE3_GOPALGANJ_UTURN;
   state.uTurnElapsed = 0;
   state.uTurnStarted = true;
   state.flightProgress = 1.0;
@@ -385,7 +390,10 @@ export function enterScene3DhakaUTurn(playerPlane) {
     }
     soundEngine.playUTurnSound();
   }
+
+  // Trigger funny popup sequence
+  popupSystem.startSequence();
 }
 
-export const triggerDhakaEnding = enterScene3DhakaUTurn;
-export const triggerGameOver = enterScene3DhakaUTurn;
+export const triggerGopalganjEnding = enterScene3GopalganjUTurn;
+export const triggerGameOver = enterScene3GopalganjUTurn;

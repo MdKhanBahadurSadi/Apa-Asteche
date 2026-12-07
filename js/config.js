@@ -3,16 +3,16 @@ const THREE = window.THREE;
 export const GAME_STATE = {
   SCENE1_DELHI: 'SCENE1_DELHI',
   SCENE2_FLYING: 'SCENE2_FLYING',
-  SCENE3_DHAKA_UTURN: 'SCENE3_DHAKA_UTURN'
+  SCENE3_GOPALGANJ_UTURN: 'SCENE3_GOPALGANJ_UTURN'
 };
 
-export const DHAKA_AIRPORT_X = 215;
+export const GOPALGANJ_AIRPORT_X = 215;
 
 export const state = {
   scene: GAME_STATE.SCENE1_DELHI,
   score: 0,
   lives: 3,
-  flightProgress: 0, // 0.0 to 1.0 from Delhi to Dhaka
+  flightProgress: 0, // 0.0 to 1.0 from Delhi to Gopalganj
   targetY: 3.5,
   velocityY: 0,
   boostActive: false,
@@ -43,6 +43,6 @@ export const OBSTACLE_TYPES = [
   'DATE_POSTPONED'
 ];
 
-export const daySkyColor = new THREE.Color(0x5ec8ff);
-export const sunsetSkyColor = new THREE.Color(0xf97316);
-export const nightSkyColor = new THREE.Color(0x0b132b);
+export const daySkyColor = new THREE.Color(0xe8a87c);
+export const sunsetSkyColor = new THREE.Color(0xe07b4f);
+export const nightSkyColor = new THREE.Color(0x3a486b);
