@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APA ASTECHE: The Never Landing Flight</title>
+
+  <!-- Tailwind CSS CDN for rapid responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Poppins (English/UI) & Hind Siliguri (Bengali satire accents) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Custom Game Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Three.js WebGL Rendering Target -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- =========================================================================
+       LOADING SCREEN WITH ANIMATED PLANE
+       ========================================================================= -->
+  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-[#082f25] to-slate-900 px-6 text-center transition-opacity duration-500">
+    <div class="loader-plane mb-5 rounded-3xl bg-white/10 p-5 border border-white/20 shadow-2xl">
+      <!-- Stylized SVG Plane Emblem -->
+      <svg class="w-20 h-20 text-white" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="62" cy="44" rx="44" ry="15" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>
+        <path d="M24 41H103" stroke="#006a4e" stroke-width="4"/>
+        <path d="M25 46H102" stroke="#f42a41" stroke-width="3"/>
+        <path d="M24 38L10 22L22 22L36 36Z" fill="#006a4e" stroke="#0f172a" stroke-width="2.5"/>
+        <path d="M48 47L76 66L88 66L68 46Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="93" cy="41" r="2.2" fill="#0f172a"/>
+        <circle cx="101" cy="41" r="2.2" fill="#0f172a"/>
+        <path d="M93 46C95 49 99 49 101 46" stroke="#f42a41" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="112" y1="26" x2="112" y2="60" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-300 uppercase mb-3">
+      <span>Three.js Satire Flight Sim</span>
+      <span>•</span>
+      <span class="font-bn">আপা আসছে!</span>
+    </div>
+
+    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow">
+      APA ASTECHE
+    </h1>
+    <p class="text-sm sm:text-base text-slate-300 mt-1 font-medium">
+      The Never Landing Flight — <span class="font-bn text-amber-300">দিল্লি থেকে ঢাকা ফ্লাইট লোডিং...</span>
+    </p>
+
+    <!-- Progress Bar -->
+    <div class="w-64 sm:w-80 h-3 bg-slate-800/90 rounded-full overflow-hidden mt-6 border border-white/15 p-0.5">
+      <div id="loading-bar-fill" class="h-full w-1/4 rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-300"></div>
+    </div>
+    <p id="loading-status-text" class="text-xs text-slate-400 mt-2.5 tracking-wide">
+      Sculpting Chibi Apa, saree folds & runway signboard...
+    </p>
+  </div>
+
+  <!-- =========================================================================
+       TOP NAVBAR HUD (PERSISTENT ACROSS SCENES)
+       ========================================================================= -->
+  <header id="top-hud" class="fixed top-0 left-0 right-0 z-30 pointer-events-none px-3 sm:px-6 pt-3">
+    <div class="max-w-7xl mx-auto flex flex-col gap-2">
+      <!-- Top Row: Brand, Stats & Sound Toggle -->
+      <div class="flex items-center justify-between gap-2 pointer-events-auto">
+        <!-- Brand Badge -->
+        <div class="glass-pill rounded-2xl px-3 sm:px-4 py-2 flex items-center gap-2.5">
+          <span class="inline-block w-3 h-3 rounded-full bg-[#006a4e] ring-2 ring-[#f42a41]"></span>
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold tracking-wide leading-none text-white flex items-center gap-1.5">
+              <span>APA ASTECHE</span>
+              <span class="hidden md:inline text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold">SATIRE</span>
+            </div>
+            <div class="text-[10px] text-slate-300 font-bn leading-tight hidden sm:block">
+              নেভার ল্যান্ডিং ফ্লাইট এডিশন
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Pills (Score, Lives, Time of Day) -->
+        <div class="flex items-center gap-1.5 sm:gap-3">
+          <!-- Score -->
+          <div class="glass-pill rounded-2xl px-3 py-1.5 sm:py-2 flex items-center gap-1.5">
+            <span class="text-amber-400 text-sm sm:text-base">★</span>
+            <div>
+              <div class="text-[9px] uppercase tracking-wider text-slate-400 leading-none">Score</div>
+              <div id="hud-score" class="text-xs sm:text-base font-extrabold text-white leading-tight tabular-nums">0</div>
+            </div>
+          </div>
+
+          <!-- Lives (3 Hearts) -->
+          <div class="glass-pill rounded-2xl px-3 py-1.5 sm:py-2 flex items-center gap-1.5">
+            <div>
+              <div class="text-[9px] uppercase tracking-wider text-slate-400 leading-none text-center">Lives</div>
+              <div id="hud-lives" class="text-xs sm:text-sm font-bold leading-tight tracking-tight">
+                ❤️❤️❤️
+              </div>
+            </div>
+          </div>
+
+          <!-- Sky Phase Indicator -->
+          <div id="hud-sky-badge" class="hidden sm:flex glass-pill rounded-2xl px-3 py-2 items-center gap-1.5 text-xs font-semibold text-sky-200">
+            <span id="hud-sky-icon">☀️</span>
+            <span id="hud-sky-label">Daylight</span>
+          </div>
+
+          <!-- Sound Toggle Button -->
+          <button id="btn-sound-toggle" type="button" aria-label="Toggle Sound" class="btn-satire glass-pill rounded-2xl p-2 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-bold text-white hover:bg-white/15 cursor-pointer flex items-center gap-1.5">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label" class="hidden md:inline">Sound ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scene 2 Route Progress Bar: DELHI ---------> DHAKA -->
+      <div id="route-progress-container" class="hidden pointer-events-auto glass-pill rounded-2xl px-3.5 py-2 mx-auto w-full max-w-2xl">
+        <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold mb-1">
+          <span class="text-sky-300 flex items-center gap-1">
+            <span>🛫 DELHI</span>
+          </span>
+          <span id="hud-flight-date" class="text-amber-300 font-bn">
+            ১৬ ডিসেম্বর • <span id="hud-progress-pct">0%</span>
+          </span>
+          <span class="text-emerald-300 flex items-center gap-1">
+            <span>DHAKA 🛬</span>
+          </span>
+        </div>
+        <div class="relative w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-white/10">
+          <div id="route-progress-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-400 via-amber-300 to-emerald-400 transition-all duration-150"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       SCENE 1 OVERLAY: DELHI AIRPORT INTRO
+       ========================================================================= -->
+  <section id="scene1-overlay" class="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between px-4 sm:px-8 pt-20 pb-20">
+    <!-- Top Flight Board Card -->
+    <div class="max-w-xl w-full mx-auto pointer-events-auto">
+      <div class="glass-card rounded-3xl p-4 sm:p-5 border-l-4 border-l-emerald-500">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-400/25">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Scene 1 • Delhi Runway
+          </span>
+          <span class="text-xs font-semibold text-slate-300">GATE 01 • APA EXPRESS</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-950/65 rounded-2xl px-4 py-3 border border-white/10">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Departure Board</div>
+            <div class="text-sm sm:text-lg font-extrabold text-white tracking-tight">
+              Flight to Dhaka — <span class="text-amber-300">16 December</span> — <span class="text-emerald-400">ON TIME</span>
+            </div>
+            <div class="text-xs text-slate-300 font-bn mt-0.5">
+              সুটকেস হাতে ছাদের ওপরেই বসে আছেন আপা!
+            </div>
+          </div>
+          <div class="text-2xl sm:text-3xl">🧳✈️</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Big Start Button -->
+    <div class="flex flex-col items-center justify-center pointer-events-auto mb-2">
+      <button id="btn-start-flight" type="button" class="btn-satire cursor-pointer rounded-full bg-gradient-to-r from-[#006a4e] via-emerald-600 to-[#f42a41] px-8 sm:px-11 py-4 sm:py-5 text-base sm:text-xl font-black tracking-wider text-white shadow-[0_12px_35px_rgba(244,42,65,0.45)] border-2 border-white/30 flex items-center gap-3">
+        <span>🚀 START FLIGHT</span>
+        <span class="font-bn text-sm sm:text-base bg-black/25 px-2.5 py-0.5 rounded-full">উড়াল দিন</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       COLLISION POPUP BANNER ("DATE CHANGED: 31 DECEMBER")
+       ========================================================================= -->
+  <div id="collision-popup" class="hidden fixed top-1/2 left-1/2 z-40 pointer-events-none w-[90%] max-w-md text-center">
+    <div class="glass-card rounded-3xl px-5 py-4 border-2 border-rose-500/70 bg-rose-950/85 shadow-2xl">
+      <div class="text-xs font-black uppercase tracking-widest text-rose-300 mb-1">
+        ⚠️ TURBULENCE ALERT • COLLISION
+      </div>
+      <div id="collision-obstacle-name" class="text-sm font-bold text-amber-200 mb-1">
+        PASSPORT CANCELLED
+      </div>
+      <div class="text-xl sm:text-2xl font-black text-white tracking-tight">
+        DATE CHANGED: <span class="text-amber-300">31 DECEMBER</span>
+      </div>
+      <div class="text-xs sm:text-sm font-bn text-rose-200 mt-1">
+        তারিখ পেছানো হলো! লাইফ কমে গেছে ১টি।
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SCENE 3 OVERLAY: DHAKA AIRPORT ENDING & SATIRE FINALE
+       ========================================================================= -->
+  <section id="scene3-overlay" class="hidden fixed inset-0 z-30 pointer-events-none flex items-center justify-center p-3 sm:p-6">
+    <div class="pointer-events-auto glass-card rounded-3xl w-full max-w-xl p-5 sm:p-7 border border-emerald-400/30 text-center relative overflow-hidden">
+      <!-- Decorative top tricolor strip -->
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#006a4e] via-amber-300 to-[#f42a41]"></div>
+
+      <div class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-200 mb-2">
+        <span>🔄 PLOT TWIST • U-TURN OVER DHAKA</span>
+      </div>
+
+      <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+        To Be Continued...
+      </h2>
+      <div class="text-base sm:text-xl font-extrabold text-amber-300 mt-1">
+        31 December Loading... <span class="text-emerald-300">98%</span>
+      </div>
+      <p class="text-xs sm:text-sm font-bn text-slate-200 mt-1">
+        কর্মীরা ফুল হাতে নিচে অপেক্ষায়, কিন্তু বিমান ইউ-টার্ন নিয়ে আবার দিল্লির দিকে!
+      </p>
+
+      <!-- Score & Satire Meter Box -->
+      <div class="grid grid-cols-2 gap-3 my-4 bg-slate-950/65 rounded-2xl p-3.5 border border-white/10">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Final Score</div>
+          <div id="final-score-value" class="text-xl sm:text-2xl font-black text-white tabular-nums">0</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Satire Level</div>
+          <div class="text-xl sm:text-2xl font-black text-amber-400">100% 😂</div>
+        </div>
+      </div>
+
+      <!-- Voice Message Bubble (hidden until button clicked) -->
+      <div id="voice-message-bubble" class="hidden voice-bubble mb-4 bg-emerald-950/90 border border-emerald-400/50 rounded-2xl px-4 py-3 text-left flex items-start gap-3">
+        <div class="text-2xl shrink-0">🎙️</div>
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+            Live Audio Broadcast from Cockpit Roof
+          </div>
+          <div class="text-base sm:text-lg font-bold font-bn text-white mt-0.5">
+            “Asteci... Asteci...” <span class="text-xs font-normal text-slate-300">(আসতেছি... আসতেছি... ইউ-টার্ন সেরে আসতেছি!)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btn-play-again" type="button" class="btn-satire cursor-pointer w-full sm:w-auto rounded-2xl bg-gradient-to-r from-emerald-600 to-[#006a4e] px-6 py-3 text-sm sm:text-base font-extrabold text-white shadow-lg border border-white/20">
+          🔁 PLAY AGAIN
+        </button>
+        <button id="btn-send-voice" type="button" class="btn-satire cursor-pointer w-full sm:w-auto rounded-2xl bg-gradient-to-r from-amber-500 to-[#f42a41] px-6 py-3 text-sm sm:text-base font-extrabold text-white shadow-lg border border-white/20">
+          🎤 SEND VOICE MESSAGE
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       BOTTOM CONTROLS & BILINGUAL INSTRUCTIONS BAR
+       ========================================================================= -->
+  <footer id="bottom-hud" class="fixed bottom-0 left-0 right-0 z-30 pointer-events-none px-3 sm:px-6 pb-3">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <!-- Bilingual Controls Caption -->
+      <div class="glass-pill rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs text-slate-200 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <span><strong class="text-amber-300">Move:</strong> ↑/↓ or W/S or Drag</span>
+        <span class="hidden sm:inline text-white/25">|</span>
+        <span><strong class="text-emerald-300">Boost:</strong> Space / Tap Boost</span>
+        <span class="hidden md:inline text-white/25">|</span>
+        <span class="font-bn text-amber-200">উপরে-নিচে উড়ুন, বাধা এড়ান, পতাকা ও ফুল ধরুন!</span>
+      </div>
+
+      <!-- Mobile / Pointer Quick Boost Button (shown during Scene 2) -->
+      <button id="btn-mobile-boost" type="button" class="hidden pointer-events-auto btn-satire cursor-pointer rounded-2xl bg-amber-400 text-slate-950 font-black text-xs px-4 py-2 shadow-lg border border-amber-200">
+        ⚡ BOOST (SPACE)
+      </button>
+    </div>
+  </footer>
+
+  <!-- Main ES6 Module Application Entry Point -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
