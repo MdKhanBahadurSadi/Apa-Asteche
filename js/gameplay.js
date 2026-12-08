@@ -11,14 +11,14 @@ export const collectibles = [];
 
 export function createLabelSprite(text, bgHex, textHex) {
   const tex = createSignTexture({
-    width: 420,
-    height: 86,
+    width: 840,
+    height: 172,
     bgTop: bgHex,
     bgBottom: bgHex,
     borderColor: '#ffffff',
     title: text,
     titleColor: textHex,
-    titleFont: '800 32px Poppins, sans-serif'
+    titleFont: '800 64px Poppins, sans-serif'
   });
   const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true });
   const sprite = new THREE.Sprite(spriteMat);
@@ -110,8 +110,8 @@ export function spawnObstacle(xSpawn) {
     halfH = 1.15;
 
     const calTex = createSignTexture({
-      width: 256,
-      height: 256,
+      width: 512,
+      height: 512,
       bgTop: '#ffffff',
       bgBottom: '#f8fafc',
       borderColor: '#f42a41',
@@ -119,8 +119,8 @@ export function spawnObstacle(xSpawn) {
       subtitle: 'DELAYED',
       titleColor: '#f42a41',
       subtitleColor: '#0f172a',
-      titleFont: '900 54px Poppins, sans-serif',
-      subtitleFont: '800 32px Poppins, sans-serif'
+      titleFont: '900 110px Poppins, sans-serif',
+      subtitleFont: '800 64px Poppins, sans-serif'
     });
     const page = new THREE.Mesh(
       new THREE.BoxGeometry(1.85, 2.0, 0.12),

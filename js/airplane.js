@@ -35,16 +35,16 @@ export function createHeroAirplane() {
   redStripe.rotation.x = Math.PI * 0.26;
   planeGroup.add(redStripe);
 
-  // Bold "APA ASTECHE" sign/label on both sides of fuselage
+  // Bold "APA ASTECHE" / "আপা আসতেছে" sign/label on both sides of fuselage
   const sideTextTex = createSignTexture({
     width: 512,
     height: 128,
     bgTop: '#ffffff',
     bgBottom: '#f1f5f9',
     borderColor: '#006a4e',
-    title: 'APA ASTECHE',
+    title: 'আপা আসতেছে',
     titleColor: '#f42a41',
-    titleFont: '900 58px Poppins, sans-serif',
+    titleFont: 'bold 52px "Hind Siliguri", Poppins, sans-serif',
     stripeColor: '#006a4e'
   });
   const sideSignMat = new THREE.MeshBasicMaterial({ map: sideTextTex, side: THREE.DoubleSide });

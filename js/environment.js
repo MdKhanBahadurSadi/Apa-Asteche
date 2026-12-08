@@ -568,7 +568,10 @@ for (let i = 0; i < 3; i++) {
 }
 
 export const gopalganjSupporters = [];
-const kormiShirtColors = [0x006a4e, 0xf42a41, 0x16a34a, 0xe11d48, 0x059669, 0xf59e0b];
+const kormiShirtColors = [
+  0x386b55, 0xc9575b, 0x658b63, 0xb85762, 0x2f6e5a,
+  0xb98443, 0xe6d3b5, 0x485e73, 0x7d6c57
+];
 
 const bannerTex1 = createSignTexture({
   width: 512,
@@ -608,19 +611,33 @@ worldGroup.add(bannerMesh2);
 
 for (let k = 0; k < 32; k++) {
   const shirtColor = kormiShirtColors[k % kormiShirtColors.length];
-  const kor = createKormiCharacter(shirtColor);
+  const kor = createKormiCharacter(shirtColor, k);
   const spreadX = (Math.random() - 0.5) * 26;
   const spreadZ = 2.6 + Math.random() * 5.8;
   kor.group.position.set(GOPALGANJ_AIRPORT_X - 2 + spreadX, -3.4, spreadZ);
   const sc = 0.72 + Math.random() * 0.25;
-  kor.group.scale.setScalar(sc);
+  kor.group.scale.multiplyScalar(sc);
 
   worldGroup.add(kor.group);
   gopalganjSupporters.push({
     group: kor.group,
     flower: kor.flower,
+    sign: kor.sign,
+    head: kor.head,
+    rightArm: kor.rightArm,
+    leftArm: kor.leftArm,
+    rightArmBase: kor.rightArmBase,
+    leftArmBase: kor.leftArmBase,
+    legL: kor.legL,
+    legR: kor.legR,
+    action: kor.action,
+    baseX: kor.group.position.x,
     baseY: -3.4,
-    phase: Math.random() * Math.PI * 2
+    phase: Math.random() * Math.PI * 2,
+    jumpHeight: 0.3 + (k % 5) * 0.055,
+    jumpRate: 3.6 + (k % 6) * 0.62,
+    sideHop: 0.035 + (k % 4) * 0.018,
+    wobble: 0.1 + (k % 3) * 0.035
   });
 }
 

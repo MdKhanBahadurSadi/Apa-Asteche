@@ -62,8 +62,23 @@ function animate() {
 
   // Animate Gopalganj supporters cheering in Scene 3
   gopalganjSupporters.forEach((sup) => {
-    sup.group.position.y = sup.baseY + Math.abs(Math.sin(t * 6 + sup.phase)) * 0.24;
-    sup.flower.rotation.z = Math.sin(t * 8 + sup.phase) * 0.45;
+    const bounce = Math.sin(t * sup.jumpRate + sup.phase);
+    const hop = Math.pow(Math.max(0, bounce), 1.35);
+    const flail = Math.sin(t * sup.jumpRate * 2.35 + sup.phase * 1.7);
+    sup.group.position.x = sup.baseX + Math.sin(t * sup.jumpRate + sup.phase) * sup.sideHop;
+    sup.group.position.y = sup.baseY + hop * sup.jumpHeight;
+    sup.group.rotation.z = flail * sup.wobble * (0.35 + hop);
+    sup.group.rotation.x = Math.cos(t * sup.jumpRate * 1.6 + sup.phase) * sup.wobble * 0.28;
+    sup.legL.rotation.x = Math.sin(t * sup.jumpRate * 2 + sup.phase) * 0.48;
+    sup.legR.rotation.x = Math.sin(t * sup.jumpRate * 2 + sup.phase + Math.PI * 0.8) * 0.48;
+    sup.legL.rotation.z = Math.max(0, flail) * 0.2;
+    sup.legR.rotation.z = Math.min(0, flail) * 0.2;
+    sup.head.rotation.z = Math.sin(t * sup.jumpRate * 2.1 + sup.phase) * 0.09;
+    sup.rightArm.rotation.z = sup.rightArmBase + Math.sin(t * (5.8 + sup.jumpRate * 0.2) + sup.phase) * 0.44;
+    sup.leftArm.rotation.z = sup.leftArmBase + (sup.action === 'cheer' ? flail * 0.32 : 0);
+
+    if (sup.flower) sup.flower.rotation.z = Math.sin(t * 7 + sup.phase) * 0.22;
+    if (sup.sign) sup.sign.rotation.z = Math.sin(t * 3 + sup.phase) * 0.025;
   });
 
   // Animate clouds & birds

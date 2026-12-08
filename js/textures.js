@@ -42,6 +42,11 @@ export function createSignTexture(options) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
+  // Crisp text drop-shadow for high contrast and readability
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 4;
+
   if (title && subtitle) {
     ctx.font = titleFont;
     ctx.fillStyle = titleColor;
@@ -56,8 +61,14 @@ export function createSignTexture(options) {
     ctx.fillText(title, width / 2, height * 0.52);
   }
 
+  // Reset shadow
+  ctx.shadowColor = 'transparent';
+
   const tex = new THREE.CanvasTexture(c);
-  tex.anisotropy = 4;
+  tex.anisotropy = 16;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   return tex;
 }

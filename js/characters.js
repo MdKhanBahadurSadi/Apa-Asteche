@@ -332,51 +332,253 @@ export function createApaCharacter() {
   };
 }
 
-export function createKormiCharacter(shirtColor) {
-  const kormi = new THREE.Group();
-  const shirtMat = new THREE.MeshStandardMaterial({
-    color: shirtColor,
-    roughness: 0.55
+const crowdSkinColors = [0x7b4932, 0x925b3b, 0xa96f4c, 0xc1845e, 0xd29a73];
+const crowdHairColors = [0x171614, 0x29231f, 0x3a3029, 0x77746d];
+
+function makeHandheldWelcomeSign() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#006a4e';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#f4d06f';
+  ctx.lineWidth = 7;
+  ctx.strokeRect(5, 5, 246, 118);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 26px "Hind Siliguri", sans-serif';
+  ctx.fillText('আপাকে স্বাগতম', 128, 65);
+  const sign = new THREE.Group();
+  const board = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.78, 0.39),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), side: THREE.DoubleSide })
+  );
+  board.castShadow = true;
+  board.position.set(0, 1.15, 0.31);
+  sign.add(board);
+  return sign;
+}
+
+function makeClothingMaterial(color, roughness = 0.82) {
+  return new THREE.MeshStandardMaterial({ color, roughness });
+}
+
+function addSmilingFace(person, skinMat, hairMat, isOlder, isWoman) {
+  const head = new THREE.Group();
+  head.position.set(0, 1.62, 0.02);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 14), skinMat);
+  face.scale.set(0.91, 1.05, 0.85);
+  face.castShadow = true;
+  head.add(face);
+
+  const earGeo = new THREE.SphereGeometry(0.075, 9, 8);
+  const earL = new THREE.Mesh(earGeo, skinMat);
+  earL.position.set(-0.27, -0.015, 0.015);
+  const earR = earL.clone();
+  earR.position.x = 0.27;
+  head.add(earL, earR);
+
+  const hairCap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.3, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.53),
+    hairMat
+  );
+  hairCap.position.set(0, 0.035, -0.015);
+  head.add(hairCap);
+
+  if (isWoman) {
+    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 9), hairMat);
+    bun.position.set(0, 0.02, -0.23);
+    head.add(bun);
+    const sideLock = new THREE.Mesh(new THREE.SphereGeometry(0.095, 9, 8), hairMat);
+    sideLock.scale.set(0.75, 1.7, 0.8);
+    sideLock.position.set(-0.22, -0.12, 0.04);
+    head.add(sideLock);
+  } else if (isOlder) {
+    // Short silver sideburns give some older men a distinct silhouette.
+    for (const side of [-1, 1]) {
+      const sideburn = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.17, 0.08), hairMat);
+      sideburn.position.set(side * 0.24, -0.12, 0.12);
+      head.add(sideburn);
+    }
+  }
+
+  const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xfff7e9 });
+  const pupilMat = new THREE.MeshBasicMaterial({ color: 0x211915 });
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeWhiteMat);
+    eye.scale.set(1.15, 0.85, 0.45);
+    eye.position.set(side * 0.095, -0.015, 0.238);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.022, 7, 7), pupilMat);
+    pupil.position.set(side * 0.095, -0.017, 0.258);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.018, 0.025), hairMat);
+    brow.position.set(side * 0.097, 0.067, 0.235);
+    brow.rotation.z = side * -0.08;
+    head.add(eye, pupil, brow);
+  }
+
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.047, 8, 7), skinMat);
+  nose.scale.set(0.8, 0.9, 0.75);
+  nose.position.set(0, -0.075, 0.25);
+  const smileCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.075, -0.145, 0.239),
+    new THREE.Vector3(0, -0.175, 0.255),
+    new THREE.Vector3(0.075, -0.145, 0.239)
+  ]);
+  const smile = new THREE.Mesh(
+    new THREE.TubeGeometry(smileCurve, 8, 0.012, 5, false),
+    new THREE.MeshBasicMaterial({ color: 0x6b2c2c })
+  );
+  head.add(nose, smile);
+  person.add(head);
+  return head;
+}
+
+export function createKormiCharacter(shirtColor, variant = 0) {
+  const person = new THREE.Group();
+  const isWoman = variant % 2 === 1;
+  const age = variant % 7 === 0 ? 'older' : variant % 5 === 0 ? 'young' : 'adult';
+  const isOlder = age === 'older';
+  const hairColor = crowdHairColors[isOlder ? 3 : (variant * 3) % 3];
+  const skinMat = new THREE.MeshStandardMaterial({
+    color: crowdSkinColors[(variant * 3 + 1) % crowdSkinColors.length],
+    roughness: 0.72
   });
+  const hairMat = makeClothingMaterial(hairColor, 0.9);
+  const shirtMat = makeClothingMaterial(shirtColor);
+  const lowerMat = makeClothingMaterial(isWoman ? [0x315d48, 0x693f5f, 0x8a4b32, 0x34556a][variant % 4] : [0x33463f, 0x554a3e, 0x3a4c63][variant % 3]);
 
-  // Chibi body
-  const torso = createCapsuleMesh(0.28, 0.42, shirtMat, 8, 10);
-  torso.position.y = 0.85;
-  kormi.add(torso);
+  // Keep a small, game-friendly scale while giving each person adult proportions.
+  const legs = new THREE.Group();
+  const legL = new THREE.Group();
+  legL.position.set(-0.12, 0.62, 0);
+  const leftShin = createCapsuleMesh(0.09, 0.3, lowerMat, 7, 9);
+  leftShin.position.y = -0.27;
+  legL.add(leftShin);
+  const legR = new THREE.Group();
+  legR.position.set(0.12, 0.62, 0);
+  const rightShin = createCapsuleMesh(0.09, 0.3, lowerMat, 7, 9);
+  rightShin.position.y = -0.27;
+  legR.add(rightShin);
+  legs.add(legL, legR);
+  person.add(legs);
 
-  // Chibi head
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 12), matSkinFair);
-  head.position.y = 1.45;
-  kormi.add(head);
-
-  // Hair cap
-  const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.35, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
-    matOutlineDark
+  const lowerBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(isWoman ? 0.3 : 0.25, isWoman ? 0.36 : 0.31, isWoman ? 0.78 : 0.68, 12),
+    isWoman && variant % 4 < 2 ? shirtMat : lowerMat
   );
-  hair.position.set(0, 1.5, -0.03);
-  kormi.add(hair);
+  lowerBody.position.y = isWoman ? 0.49 : 0.43;
+  lowerBody.castShadow = true;
+  person.add(lowerBody);
 
-  // Raised arm holding a colorful flower
-  const flowerGroup = new THREE.Group();
-  flowerGroup.position.set(0.38, 1.25, 0.15);
-  const stem = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6),
-    new THREE.MeshStandardMaterial({ color: 0x16a34a })
-  );
-  stem.position.y = 0.15;
-  const bloom = new THREE.Mesh(
-    new THREE.SphereGeometry(0.13, 10, 10),
-    new THREE.MeshStandardMaterial({
-      color: Math.random() < 0.5 ? 0xfbbf24 : 0xf42a41,
-      emissive: 0x331100
-    })
-  );
-  bloom.position.y = 0.34;
-  flowerGroup.add(stem, bloom);
-  kormi.add(flowerGroup);
+  const torsoLength = isWoman ? 0.5 : 0.58;
+  const torso = createCapsuleMesh(isWoman ? 0.24 : 0.255, torsoLength, shirtMat, 8, 11);
+  torso.position.set(0, 1.02, 0.01);
+  torso.traverse((mesh) => { if (mesh.isMesh) mesh.castShadow = true; });
+  person.add(torso);
 
-  return { group: kormi, flower: flowerGroup };
+  // A short collar and central placket make the men's kurta/panjabi silhouette clear.
+  if (!isWoman) {
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.025, 6, 12), shirtMat);
+    collar.position.set(0, 1.31, 0.025);
+    collar.rotation.x = Math.PI / 2;
+    const placket = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.25, 0.018), makeClothingMaterial(0xe8dcc8));
+    placket.position.set(0, 1.13, 0.29);
+    person.add(collar, placket);
+  } else {
+    // Women wear a sari drape or a salwar-kameez dupatta over a fitted blouse/tunic.
+    const drapeMat = makeClothingMaterial(variant % 3 === 1 ? 0x006a4e : (variant % 3 === 0 ? 0xc94c5c : 0xe4bd72));
+    if (variant % 4 < 2) {
+      const pallu = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.78, 0.025), drapeMat);
+      pallu.position.set(-0.16, 1.02, 0.3);
+      pallu.rotation.z = -0.25;
+      person.add(pallu);
+      const waistBand = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.018, 5, 16), drapeMat);
+      waistBand.position.y = 0.78;
+      waistBand.rotation.x = Math.PI / 2;
+      person.add(waistBand);
+    } else {
+      const dupatta = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.73, 0.035), drapeMat);
+      dupatta.position.set(0.17, 1.0, 0.3);
+      dupatta.rotation.z = 0.28;
+      person.add(dupatta);
+    }
+  }
+
+  const head = addSmilingFace(person, skinMat, hairMat, isOlder, isWoman);
+  if (age === 'young') person.scale.setScalar(0.88);
+  if (isOlder) person.scale.setScalar(0.94);
+
+  const armMat = shirtMat;
+  function makeArm(side) {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.29, 1.22, 0.02);
+    const upper = createCapsuleMesh(0.085, 0.28, armMat, 7, 8);
+    upper.position.set(0, -0.17, 0);
+    const elbow = new THREE.Group();
+    elbow.position.set(0, -0.32, 0);
+    const forearm = createCapsuleMesh(0.067, 0.25, armMat, 7, 8);
+    forearm.position.y = -0.13;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.078, 9, 8), skinMat);
+    hand.position.y = -0.29;
+    pivot.add(upper, elbow);
+    elbow.add(forearm, hand);
+    person.add(pivot);
+    return { pivot, elbow, hand };
+  }
+
+  const leftArm = makeArm(-1);
+  const rightArm = makeArm(1);
+  const actionCycle = ['wave', 'wave', 'flower', 'banner', 'cheer', 'wave', 'flower', 'wave'];
+  const action = actionCycle[variant % actionCycle.length];
+  const rightProp = new THREE.Group();
+  rightProp.position.set(0, -0.29, 0.01);
+  rightArm.elbow.add(rightProp);
+
+  let flower = null;
+  let sign = null;
+  if (action === 'flower') {
+    flower = new THREE.Group();
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.33, 6), makeClothingMaterial(0x2c7a48));
+    stem.position.y = 0.16;
+    const bloomColor = variant % 2 ? 0xe5a83c : 0xc94e62;
+    const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), makeClothingMaterial(bloomColor));
+    bloom.position.y = 0.34;
+    flower.add(stem, bloom);
+    flower.rotation.z = -2.45;
+    rightProp.add(flower);
+  } else if (action === 'banner') {
+    sign = makeHandheldWelcomeSign();
+    person.add(sign);
+  }
+
+  // Several supporters lift both hands when cheering; others wave with one arm.
+  if (action === 'banner') {
+    leftArm.pivot.rotation.z = 0.9;
+    rightArm.pivot.rotation.z = -0.9;
+  } else {
+    leftArm.pivot.rotation.z = action === 'cheer' ? -2.25 : -0.12;
+  }
+  rightArm.pivot.rotation.z = ['flower', 'cheer', 'wave'].includes(action) ? 2.42 : 0.1;
+
+  return {
+    group: person,
+    head,
+    flower,
+    sign,
+    leftArm: leftArm.pivot,
+    rightArm: rightArm.pivot,
+    leftElbow: leftArm.elbow,
+    rightElbow: rightArm.elbow,
+    legL,
+    legR,
+    action,
+    rightArmBase: rightArm.pivot.rotation.z,
+    leftArmBase: leftArm.pivot.rotation.z,
+    age,
+    gender: isWoman ? 'woman' : 'man'
+  };
 }
 
 export function createOfficialCharacter(coatColor) {
