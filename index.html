@@ -209,65 +209,65 @@
   <section id="scene3-overlay" class="hidden fixed inset-0 z-30 pointer-events-none flex items-center justify-center p-3 sm:p-6">
 
     <!-- 1. FUNNY POP-UP MODAL CONTAINER (Shows pop-ups 1-6) -->
-    <div id="popup-modal-container" class="pointer-events-auto glass-card rounded-3xl w-full max-w-lg p-5 sm:p-6 border border-amber-400/40 shadow-[0_25px_60px_rgba(0,0,0,0.6)] relative overflow-hidden transition-all duration-300">
+    <div id="popup-modal-container" class="pointer-events-auto glass-card rounded-3xl w-full max-w-2xl sm:max-w-3xl p-6 sm:p-8 border-2 border-amber-400/50 shadow-[0_30px_80px_rgba(0,0,0,0.75)] relative overflow-hidden transition-all duration-300">
 
       <!-- Top Decorative Gradient Strip -->
-      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500"></div>
+      <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500"></div>
 
-      <!-- Auto-advance Progress Bar (3s Countdown) -->
-      <div class="w-full h-1.5 bg-slate-800/80 rounded-full overflow-hidden mt-1 mb-3">
+      <!-- Auto-advance Progress Bar (6s Countdown) -->
+      <div class="w-full h-2 bg-slate-800/80 rounded-full overflow-hidden mt-1 mb-4">
         <div id="popup-timer-bar" class="h-full w-0 bg-amber-400 rounded-full transition-all duration-100 ease-linear"></div>
       </div>
 
       <!-- Header: Satire Badge & Step Counter -->
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-300 bg-amber-400/15 px-3 py-0.5 rounded-full border border-amber-300/30">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-300 bg-amber-400/15 px-3.5 py-1 rounded-full border border-amber-300/40">
           <span>🔄 PLOT TWIST</span>
           <span>•</span>
           <span class="font-bn">ইউ-টার্ন নিউজ</span>
         </span>
-        <span id="popup-step-counter" class="text-xs font-bold text-slate-300 bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-white/10">
+        <span id="popup-step-counter" class="text-xs sm:text-sm font-bold text-slate-200 bg-slate-800/90 px-3 py-1 rounded-full border border-white/15">
           ১ / ৬
         </span>
       </div>
 
       <!-- Card Content Box: Avatar + Bengali Text -->
-      <div id="popup-content-box" class="bg-slate-950/75 rounded-2xl p-4 sm:p-5 border border-white/10 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left relative">
+      <div id="popup-content-box" class="bg-slate-950/85 rounded-2xl p-5 sm:p-7 border border-white/15 flex flex-col sm:flex-row items-center gap-5 sm:gap-6 text-center sm:text-left relative">
 
         <!-- Emoji Floating Badge -->
-        <div id="popup-emoji-badge" class="absolute -top-3 -right-2 text-2xl sm:text-3xl bg-slate-900 border border-white/20 rounded-full p-1 shadow-lg">
+        <div id="popup-emoji-badge" class="absolute -top-4 -right-3 text-3xl sm:text-4xl bg-slate-900 border border-white/20 rounded-full p-1.5 shadow-xl">
           😤
         </div>
 
         <!-- APA Cartoon SVG Avatar -->
-        <div id="popup-avatar-wrapper" class="shrink-0">
+        <div id="popup-avatar-wrapper" class="shrink-0 scale-110 sm:scale-125 my-2 sm:my-0">
           <!-- SVG is dynamically updated per expression -->
         </div>
 
         <!-- Text Content -->
         <div class="flex-1 min-w-0">
-          <h3 id="popup-title" class="text-lg sm:text-xl font-bold font-bn text-amber-300 leading-snug">
+          <h3 id="popup-title" class="text-2xl sm:text-3xl font-black font-bn text-amber-300 leading-snug">
             আপার মুড সুইং হইছে!
           </h3>
-          <p id="popup-text" class="text-xs sm:text-sm font-bn text-slate-100 mt-1.5 leading-relaxed">
+          <p id="popup-text" class="text-base sm:text-lg font-bn text-slate-100 mt-2.5 leading-relaxed font-medium">
             আজকে আর গোপালগঞ্জ যাবো না, মন ভালো নাই। কালকে দেখা যাবে।
           </p>
         </div>
       </div>
 
       <!-- Step Indicator Dots -->
-      <div id="popup-dots-container" class="flex items-center justify-center gap-1.5 my-3">
+      <div id="popup-dots-container" class="flex items-center justify-center gap-2 my-4">
         <!-- 6 dots dynamically updated -->
       </div>
 
       <!-- Actions Footer: Next Button & Auto-play Note -->
-      <div class="flex items-center justify-between gap-3 pt-1">
-        <div class="text-[10px] text-slate-400 flex items-center gap-1.5 font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>Auto-advance 3s</span>
+      <div class="flex items-center justify-between gap-3 pt-2">
+        <div class="text-xs sm:text-sm text-slate-300 flex items-center gap-2 font-semibold">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>Auto-advance 6s</span>
         </div>
 
-        <button id="btn-popup-next" type="button" class="btn-satire cursor-pointer rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-rose-600 px-5 py-2 text-xs sm:text-sm font-extrabold text-white shadow-md border border-white/20 flex items-center gap-1.5">
+        <button id="btn-popup-next" type="button" class="btn-satire cursor-pointer rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-rose-600 px-7 py-3 text-sm sm:text-base font-black text-white shadow-lg border border-white/20 flex items-center gap-2">
           <span class="font-bn">পরবর্তী</span>
           <span>NEXT ➡️</span>
         </button>
