@@ -440,7 +440,7 @@ buildAirportTerminal(
   let pIdx = 0;
 
   for (let v = 0; v < 58; v++) {
-    const vx = 58 + hash2D(v, 101) * 185;
+    const vx = 58 + hash2D(v, 101) * (GOPALGANJ_AIRPORT_X - 120);
     const vz = -24 - hash2D(v, 202) * 195;
     // Skip Dhaka core & river channels
     if (vx > 134 && vx < 182 && vz < -70 && vz > -190) continue;
@@ -498,12 +498,12 @@ buildAirportTerminal(
   const delhiTreePalette = [0x4c5d2c, 0x5c6835, 0x3d5224];
   let tIdx = 0;
   for (let i = 0; i < treeCount; i++) {
-    const tx = -95 + hash2D(i, 701) * 365;
+    const tx = -95 + hash2D(i, 701) * (GOPALGANJ_AIRPORT_X + 180);
     const tz = -18 - hash2D(i, 702) * 210;
 
     // Keep runways clear
     if (tx > -42 && tx < 28 && tz > -24) continue;
-    if (tx > 182 && tx < 256 && tz > -24) continue;
+    if (tx > GOPALGANJ_AIRPORT_X - 35 && tx < GOPALGANJ_AIRPORT_X + 45 && tz > -24) continue;
 
     // Keep river channels clear
     if (
