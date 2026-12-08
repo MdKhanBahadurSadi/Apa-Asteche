@@ -435,11 +435,41 @@ function addSmilingFace(person, skinMat, hairMat, isOlder, isWoman) {
   return head;
 }
 
+// Helper to create 3D shoes for realistic human figures
+function createHumanShoes(person, shoeColor = 0x171614) {
+  const shoeMat = new THREE.MeshStandardMaterial({ color: shoeColor, roughness: 0.4 });
+  const soleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+
+  for (const side of [-1, 1]) {
+    const shoeGroup = new THREE.Group();
+    shoeGroup.position.set(side * 0.13, 0.04, 0.06);
+
+    // Shoe body
+    const shoeBody = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.32), shoeMat);
+    shoeBody.castShadow = true;
+
+    // Rounded toe tip
+    const toeTip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.1, 10), shoeMat);
+    toeTip.rotation.x = Math.PI / 2;
+    toeTip.position.set(0, 0, 0.12);
+
+    // Sole
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.03, 0.35), soleMat);
+    sole.position.y = -0.05;
+
+    shoeGroup.add(shoeBody, toeTip, sole);
+    person.add(shoeGroup);
+  }
+}
+
 export function createKormiCharacter(shirtColor, variant = 0) {
   const person = new THREE.Group();
   const isWoman = variant % 2 === 1;
   const age = variant % 7 === 0 ? 'older' : variant % 5 === 0 ? 'young' : 'adult';
   const isOlder = age === 'older';
+  const hasMujibCoat = !isWoman && variant % 3 === 0;
+  const hasCap = !isWoman && variant % 4 === 1;
+
   const hairColor = crowdHairColors[isOlder ? 3 : (variant * 3) % 3];
   const skinMat = new THREE.MeshStandardMaterial({
     color: crowdSkinColors[(variant * 3 + 1) % crowdSkinColors.length],
@@ -449,23 +479,28 @@ export function createKormiCharacter(shirtColor, variant = 0) {
   const shirtMat = makeClothingMaterial(shirtColor);
   const lowerMat = makeClothingMaterial(isWoman ? [0x315d48, 0x693f5f, 0x8a4b32, 0x34556a][variant % 4] : [0x33463f, 0x554a3e, 0x3a4c63][variant % 3]);
 
-  // Keep a small, game-friendly scale while giving each person adult proportions.
+  // 1. Realistic Legs & Pants
   const legs = new THREE.Group();
   const legL = new THREE.Group();
-  legL.position.set(-0.12, 0.62, 0);
-  const leftShin = createCapsuleMesh(0.09, 0.3, lowerMat, 7, 9);
-  leftShin.position.y = -0.27;
+  legL.position.set(-0.13, 0.62, 0);
+  const leftShin = createCapsuleMesh(0.09, 0.52, lowerMat, 8, 10);
+  leftShin.position.y = -0.22;
   legL.add(leftShin);
+
   const legR = new THREE.Group();
-  legR.position.set(0.12, 0.62, 0);
-  const rightShin = createCapsuleMesh(0.09, 0.3, lowerMat, 7, 9);
-  rightShin.position.y = -0.27;
+  legR.position.set(0.13, 0.62, 0);
+  const rightShin = createCapsuleMesh(0.09, 0.52, lowerMat, 8, 10);
+  rightShin.position.y = -0.22;
   legR.add(rightShin);
   legs.add(legL, legR);
   person.add(legs);
 
+  // 3D Leather Shoes / Sandals
+  createHumanShoes(person, isWoman ? 0x451a03 : 0x171614);
+
+  // 2. Torso & Upper Body
   const lowerBody = new THREE.Mesh(
-    new THREE.CylinderGeometry(isWoman ? 0.3 : 0.25, isWoman ? 0.36 : 0.31, isWoman ? 0.78 : 0.68, 12),
+    new THREE.CylinderGeometry(isWoman ? 0.3 : 0.25, isWoman ? 0.36 : 0.31, isWoman ? 0.78 : 0.68, 14),
     isWoman && variant % 4 < 2 ? shirtMat : lowerMat
   );
   lowerBody.position.y = isWoman ? 0.49 : 0.43;
@@ -478,7 +513,22 @@ export function createKormiCharacter(shirtColor, variant = 0) {
   torso.traverse((mesh) => { if (mesh.isMesh) mesh.castShadow = true; });
   person.add(torso);
 
-  // A short collar and central placket make the men's kurta/panjabi silhouette clear.
+  // Iconic Mujib Coat (Sleeveless black/dark vest over panjabi) or Collar/Dupatta
+  if (hasMujibCoat) {
+    const vestMat = makeClothingMaterial(0x18181b, 0.45);
+    const vest = new THREE.Mesh(new THREE.BoxGeometry(0.53, 0.64, 0.42), vestMat);
+    vest.position.set(0, 1.05, 0.02);
+    vest.castShadow = true;
+    person.add(vest);
+
+    // Silver Buttons on Vest
+    for (let b = 0; b < 3; b++) {
+      const button = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), matGold);
+      button.position.set(0.04, 0.88 + b * 0.14, 0.23);
+      person.add(button);
+    }
+  }
+
   if (!isWoman) {
     const collar = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.025, 6, 12), shirtMat);
     collar.position.set(0, 1.31, 0.025);
@@ -487,7 +537,6 @@ export function createKormiCharacter(shirtColor, variant = 0) {
     placket.position.set(0, 1.13, 0.29);
     person.add(collar, placket);
   } else {
-    // Women wear a sari drape or a salwar-kameez dupatta over a fitted blouse/tunic.
     const drapeMat = makeClothingMaterial(variant % 3 === 1 ? 0x006a4e : (variant % 3 === 0 ? 0xc94c5c : 0xe4bd72));
     if (variant % 4 < 2) {
       const pallu = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.78, 0.025), drapeMat);
@@ -506,11 +555,17 @@ export function createKormiCharacter(shirtColor, variant = 0) {
     }
   }
 
+  // 3. Neck & Face Head
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 10), skinMat);
+  neck.position.set(0, 1.38, 0.01);
+  person.add(neck);
+
   const head = addSmilingFace(person, skinMat, hairMat, isOlder, isWoman);
   if (age === 'young') person.scale.setScalar(0.88);
   if (isOlder) person.scale.setScalar(0.94);
 
-  const armMat = shirtMat;
+  // 4. Arms & Hands
+  const armMat = hasMujibCoat ? makeClothingMaterial(shirtColor) : shirtMat;
   function makeArm(side) {
     const pivot = new THREE.Group();
     pivot.position.set(side * 0.29, 1.22, 0.02);
@@ -553,7 +608,6 @@ export function createKormiCharacter(shirtColor, variant = 0) {
     person.add(sign);
   }
 
-  // Several supporters lift both hands when cheering; others wave with one arm.
   if (action === 'banner') {
     leftArm.pivot.rotation.z = 0.9;
     rightArm.pivot.rotation.z = -0.9;
@@ -583,39 +637,144 @@ export function createKormiCharacter(shirtColor, variant = 0) {
 
 export function createOfficialCharacter(coatColor) {
   const person = new THREE.Group();
+  const skinMat = matSkinFair;
 
-  // Legs
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
-  const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.9, 8), legMat);
-  legL.position.set(-0.2, 0.45, 0);
-  const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.9, 8), legMat);
-  legR.position.set(0.2, 0.45, 0);
+  // 1. Realistic Pants & Formal Shoes
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+  const legL = new THREE.Group();
+  legL.position.set(-0.16, 0.65, 0);
+  const shinL = createCapsuleMesh(0.1, 0.58, legMat, 8, 10);
+  shinL.position.y = -0.26;
+  legL.add(shinL);
+
+  const legR = new THREE.Group();
+  legR.position.set(0.16, 0.65, 0);
+  const shinR = createCapsuleMesh(0.1, 0.58, legMat, 8, 10);
+  shinR.position.y = -0.26;
+  legR.add(shinR);
   person.add(legL, legR);
 
-  // Jacket / Suit torso
-  const coat = createCapsuleMesh(0.38, 0.65, new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.5 }), 8, 12);
-  coat.position.y = 1.35;
-  coat.traverse((child) => { if (child.isMesh) child.castShadow = true; });
+  // Black 3D Formal Dress Shoes
+  createHumanShoes(person, 0x0f172a);
+
+  // 2. Realistic Suit Torso, Shirt & Tie
+  const coatMat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.45 });
+  const coat = createCapsuleMesh(0.32, 0.72, coatMat, 10, 14);
+  coat.position.set(0, 1.28, 0);
+  coat.castShadow = true;
   person.add(coat);
 
-  // Head
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), matSkinFair);
-  head.position.y = 2.15;
-  person.add(head);
+  // Inner White Dress Shirt
+  const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 0.12), makeClothingMaterial(0xffffff));
+  shirt.position.set(0, 1.28, 0.18);
+  person.add(shirt);
 
-  // Hair
-  const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.44, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6),
-    matOutlineDark
+  // Suit Lapels (Left & Right)
+  const lapelMat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.3 });
+  const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.06), lapelMat);
+  lapelL.position.set(-0.14, 1.34, 0.22);
+  lapelL.rotation.z = -0.15;
+  const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.06), lapelMat);
+  lapelR.position.set(0.14, 1.34, 0.22);
+  lapelR.rotation.z = 0.15;
+  person.add(lapelL, lapelR);
+
+  // Red/Gold Formal Tie
+  const tie = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.38, 0.025), makeClothingMaterial(0xd97706));
+  tie.position.set(0, 1.24, 0.25);
+  person.add(tie);
+
+  // Silver Suit Buttons & Belt Buckle
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.07, 0.36), makeClothingMaterial(0x18181b));
+  belt.position.set(0, 0.92, 0);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.38), matGold);
+  buckle.position.set(0, 0.92, 0.01);
+  person.add(belt, buckle);
+
+  // 3. Defined Neck & Realistic Face Head
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.18, 12), skinMat);
+  neck.position.set(0, 1.68, 0);
+  person.add(neck);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 1.95, 0);
+
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 16), skinMat);
+  face.scale.set(0.92, 1.06, 0.88);
+  face.castShadow = true;
+  headGroup.add(face);
+
+  // Ears
+  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), skinMat);
+  earL.position.set(-0.29, 0, 0.02);
+  const earR = earL.clone();
+  earR.position.x = 0.29;
+  headGroup.add(earL, earR);
+
+  // Styled Hair
+  const hairMat = matOutlineDark;
+  const hairCap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.33, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+    hairMat
   );
-  hair.position.set(0, 2.2, -0.04);
-  person.add(hair);
+  hairCap.position.set(0, 0.04, -0.02);
+  headGroup.add(hairCap);
 
-  // Waving right arm
-  const armWave = createCapsuleMesh(0.11, 0.55, new THREE.MeshStandardMaterial({ color: coatColor }), 6, 8);
-  armWave.position.set(0.55, 1.85, 0.15);
-  armWave.rotation.z = -2.2;
-  person.add(armWave);
+  // Eyes, Pupils & Eyebrows
+  const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xfff7e9 });
+  const pupilMat = new THREE.MeshBasicMaterial({ color: 0x171614 });
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), eyeWhiteMat);
+    eye.scale.set(1.15, 0.85, 0.45);
+    eye.position.set(side * 0.1, -0.015, 0.26);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.024, 7, 7), pupilMat);
+    pupil.position.set(side * 0.1, -0.017, 0.28);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.02, 0.025), hairMat);
+    brow.position.set(side * 0.1, 0.07, 0.25);
+    brow.rotation.z = side * -0.08;
+    headGroup.add(eye, pupil, brow);
+  }
 
-  return { group: person, arm: armWave };
+  // Defined Nose & Smile
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 9, 8), skinMat);
+  nose.position.set(0, -0.075, 0.27);
+  const smileCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.08, -0.15, 0.26),
+    new THREE.Vector3(0, -0.18, 0.28),
+    new THREE.Vector3(0.08, -0.15, 0.26)
+  ]);
+  const smile = new THREE.Mesh(
+    new THREE.TubeGeometry(smileCurve, 8, 0.014, 5, false),
+    new THREE.MeshBasicMaterial({ color: 0x6b2c2c })
+  );
+  headGroup.add(nose, smile);
+  person.add(headGroup);
+
+  // 4. Arms & Waving Hand
+  // Left arm at side
+  const leftArmPivot = new THREE.Group();
+  leftArmPivot.position.set(-0.36, 1.48, 0);
+  const upperL = createCapsuleMesh(0.09, 0.32, coatMat, 7, 8);
+  upperL.position.y = -0.18;
+  const forearmL = createCapsuleMesh(0.075, 0.28, coatMat, 7, 8);
+  forearmL.position.y = -0.42;
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 9, 8), skinMat);
+  handL.position.y = -0.58;
+  leftArmPivot.add(upperL, forearmL, handL);
+  person.add(leftArmPivot);
+
+  // Waving Right Arm
+  const rightArmPivot = new THREE.Group();
+  rightArmPivot.position.set(0.36, 1.48, 0);
+  rightArmPivot.rotation.z = -2.2; // Initial wave angle
+  const upperR = createCapsuleMesh(0.09, 0.32, coatMat, 7, 8);
+  upperR.position.y = -0.18;
+  const forearmR = createCapsuleMesh(0.075, 0.28, coatMat, 7, 8);
+  forearmR.position.y = -0.42;
+  const handR = new THREE.Mesh(new THREE.SphereGeometry(0.08, 9, 8), skinMat);
+  handR.position.y = -0.58;
+  rightArmPivot.add(upperR, forearmR, handR);
+  person.add(rightArmPivot);
+
+  return { group: person, arm: rightArmPivot };
 }
