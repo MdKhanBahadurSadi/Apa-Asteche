@@ -322,6 +322,20 @@ window.addEventListener('resize', () => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 });
 
+// Live Satirical Breaking News Ticker Initializer
+function initSatireNewsTicker() {
+  const tickerEl = document.getElementById('news-ticker-text');
+  if (!tickerEl) return;
+  const headlines = [
+    "“ব্রেকিং নিউজ: গোপালগঞ্জে ৫০ মন মিষ্টি নষ্ট হওয়ার আশঙ্কায় মিষ্টি ব্যবসায়ীরা!”",
+    "“গোপালগঞ্জ রানওয়েতে কর্মীরা ফুল হাতে দাঁড়িয়ে থাকতে থাকতে ক্লান্ত!”",
+    "“দিল্লি এয়ারপোর্টে আপার লাগেজ হারিয়ে যাওয়ার ঘটনায় তদন্ত কমিটি গঠন!”",
+    "“আপার ফ্লাইটের টিকিট কালোবাজারে ১০ গুণ দামে বিক্রি হচ্ছে!”",
+    "“দিল্লি এয়ারপোর্টে বিরিয়ানি পুনরায় গরম করার নির্দেশ!”"
+  ];
+  tickerEl.textContent = headlines.join("   ❖   ") + "   ❖   " + headlines.join("   ❖   ");
+}
+
 // Loading Sequence & Launch
 window.addEventListener('load', () => {
   const loadingScreen = document.getElementById('loading-screen');
@@ -330,6 +344,7 @@ window.addEventListener('load', () => {
 
   initControls(playerPlane);
   popupSystem.init(playerPlane);
+  initSatireNewsTicker();
   startScene1Delhi(playerPlane);
   animate();
 

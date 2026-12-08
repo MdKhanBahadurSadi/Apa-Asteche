@@ -276,6 +276,32 @@
   </section>
 
   <!-- =========================================================================
+       LIVE SATIRICAL BREAKING NEWS TICKER BAR
+       ========================================================================= -->
+  <div id="live-news-ticker-bar" class="fixed bottom-12 sm:bottom-14 left-0 right-0 z-20 pointer-events-none px-2 sm:px-6">
+    <div class="max-w-6xl mx-auto bg-slate-950/90 backdrop-blur-md rounded-2xl border-2 border-red-500/50 shadow-[0_10px_30px_rgba(239,68,68,0.35)] flex items-center overflow-hidden h-10 sm:h-11 relative">
+
+      <!-- Red Glowing LIVE Badge -->
+      <div class="bg-gradient-to-r from-red-700 via-red-600 to-rose-600 text-white font-black text-xs sm:text-sm px-3.5 sm:px-5 h-full flex items-center gap-2 shrink-0 shadow-md uppercase tracking-wider z-10 border-r border-white/20">
+        <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+        <span class="font-bn text-amber-200">ব্রেকিং নিউজ</span>
+      </div>
+
+      <!-- Scrolling News Ticker Track -->
+      <div class="flex-1 overflow-hidden relative h-full flex items-center">
+        <div id="news-ticker-text" class="news-ticker-content font-bn text-xs sm:text-sm font-extrabold text-amber-200 pl-4 tracking-wide">
+          “ব্রেকিং নিউজ: গোপালগঞ্জে ৫০ মন মিষ্টি নষ্ট হওয়ার আশঙ্কায় মিষ্টি ব্যবসায়ীরা!” ❖ “গোপালগঞ্জ রানওয়েতে কর্মীরা ফুল হাতে দাঁড়িয়ে থাকতে থাকতে ক্লান্ত!” ❖ “দিল্লি এয়ারপোর্টে আপার লাগেজ হারিয়ে যাওয়ার ঘটনায় তদন্ত কমিটি গঠন!” ❖ “আপার ফ্লাইটের টিকিট কালোবাজারে ১০ গুণ দামে বিক্রি হচ্ছে!” ❖ “দিল্লি এয়ারপোর্টে বিরিয়ানি পুনরায় গরম করার নির্দেশ!”
+        </div>
+      </div>
+
+      <!-- Channel Tag Badge -->
+      <div class="hidden md:flex bg-slate-900/90 text-slate-300 font-extrabold text-[10px] sm:text-xs px-3.5 h-full items-center shrink-0 border-l border-white/10 tracking-widest uppercase">
+        📺 SATIRE NEWS 24/7
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        BOTTOM CONTROLS & BILINGUAL INSTRUCTIONS BAR
        ========================================================================= -->
   <footer id="bottom-hud" class="fixed bottom-0 left-0 right-0 z-30 pointer-events-none px-3 sm:px-6 pb-3">
