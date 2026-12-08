@@ -6,7 +6,7 @@ export const GAME_STATE = {
   SCENE3_GOPALGANJ_UTURN: 'SCENE3_GOPALGANJ_UTURN'
 };
 
-export const GOPALGANJ_AIRPORT_X = 4300;
+export const GOPALGANJ_AIRPORT_X = 220;
 
 export const state = {
   scene: GAME_STATE.SCENE1_DELHI,

@@ -94,7 +94,7 @@ scene.add(worldGroup);
 // ============================================================================
 // 3. REAL BANGLADESH & DELHI SATELLITE TERRAIN (10,000-FT AERIAL VIEW)
 // ============================================================================
-const TERRAIN_BOUNDS = { minX: -255, maxX: 465, minZ: -355, maxZ: 65 };
+const TERRAIN_BOUNDS = { minX: -260, maxX: 580, minZ: -360, maxZ: 70 };
 const TERRAIN_W = TERRAIN_BOUNDS.maxX - TERRAIN_BOUNDS.minX;
 const TERRAIN_D = TERRAIN_BOUNDS.maxZ - TERRAIN_BOUNDS.minZ;
 const TERRAIN_CX = (TERRAIN_BOUNDS.minX + TERRAIN_BOUNDS.maxX) * 0.5;
@@ -440,7 +440,7 @@ buildAirportTerminal(
   let pIdx = 0;
 
   for (let v = 0; v < 58; v++) {
-    const vx = 58 + hash2D(v, 101) * (GOPALGANJ_AIRPORT_X - 120);
+    const vx = 58 + hash2D(v, 101) * 280;
     const vz = -24 - hash2D(v, 202) * 195;
     // Skip Dhaka core & river channels
     if (vx > 134 && vx < 182 && vz < -70 && vz > -190) continue;
@@ -498,7 +498,7 @@ buildAirportTerminal(
   const delhiTreePalette = [0x4c5d2c, 0x5c6835, 0x3d5224];
   let tIdx = 0;
   for (let i = 0; i < treeCount; i++) {
-    const tx = -95 + hash2D(i, 701) * (GOPALGANJ_AIRPORT_X + 180);
+    const tx = -95 + hash2D(i, 701) * 520;
     const tz = -18 - hash2D(i, 702) * 210;
 
     // Keep runways clear
