@@ -27,6 +27,8 @@ export function createLabelSprite(text, bgHex, textHex) {
 }
 
 export function spawnObstacle(xSpawn) {
+  // Temporarily disabled obstacles as requested by user
+  return;
   const types = ['PASSPORT_CANCELLED', 'BGB_CHECKPOST', 'VOICE_MESSAGE', 'DATE_POSTPONED'];
   const type = types[Math.floor(Math.random() * types.length)];
   const group = new THREE.Group();
