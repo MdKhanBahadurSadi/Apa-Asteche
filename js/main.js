@@ -303,7 +303,7 @@ function animate() {
 
     const scene3OverlayEl = document.getElementById('scene3-overlay');
     const finalScoreValueEl = document.getElementById('final-score-value');
-    if (state.uTurnElapsed > 1.35 && scene3OverlayEl && scene3OverlayEl.classList.contains('hidden')) {
+    if (state.uTurnElapsed > 5.0 && scene3OverlayEl && scene3OverlayEl.classList.contains('hidden')) {
       if (finalScoreValueEl) finalScoreValueEl.textContent = state.score.toString();
       popupSystem.startSequence();
     }
