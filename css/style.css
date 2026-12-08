@@ -134,7 +134,7 @@ html, body {
 .news-ticker-content {
   display: inline-block;
   white-space: nowrap;
-  animation: tickerMove 38s linear infinite;
+  animation: tickerMove 55s linear infinite;
   will-change: transform;
 }
 
