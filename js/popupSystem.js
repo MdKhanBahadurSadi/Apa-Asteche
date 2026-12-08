@@ -210,7 +210,7 @@ export class PopupSystem {
     this.currentIndex = 0;
     this.autoTimer = null;
     this.progressInterval = null;
-    this.timerMs = 15000; // 15 seconds auto-advance timer
+    this.timerMs = 10000; // 10 seconds auto-advance timer
     this.elapsedMs = 0;
     this.isActive = false;
   }
