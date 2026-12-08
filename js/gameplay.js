@@ -154,6 +154,8 @@ export function spawnObstacle(xSpawn) {
 }
 
 export function spawnCollectible(xSpawn) {
+  // Removed collectibles (flowers and flags) as requested by user
+  return;
   const isFlag = Math.random() < 0.35;
   const group = new THREE.Group();
   const yPos = 1.4 + Math.random() * 6.4;
