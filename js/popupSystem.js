@@ -243,11 +243,9 @@ export class PopupSystem {
 
     const overlay = document.getElementById('scene3-overlay');
     const popupModal = document.getElementById('popup-modal-container');
-    const finalModal = document.getElementById('final-modal-container');
 
     if (overlay) overlay.classList.remove('hidden');
     if (popupModal) popupModal.classList.remove('hidden');
-    if (finalModal) finalModal.classList.add('hidden');
 
     this.showCurrentPopup();
   }
@@ -353,21 +351,8 @@ export class PopupSystem {
 
   showFinalScreen() {
     this.clearTimers();
-
-    const popupModal = document.getElementById('popup-modal-container');
-    const finalModal = document.getElementById('final-modal-container');
-    const finalScoreEl = document.getElementById('final-score-value');
-
-    if (finalScoreEl) finalScoreEl.textContent = state.score.toString();
-    if (popupModal) popupModal.classList.add('hidden');
-    if (finalModal) {
-      finalModal.classList.remove('hidden');
-      finalModal.classList.remove('voice-bubble');
-      void finalModal.offsetWidth;
-      finalModal.classList.add('voice-bubble');
-    }
-
-    soundEngine.playVoiceMessageChime();
+    this.stopSequence();
+    startScene1Delhi(this.playerPlane);
   }
 }
 
