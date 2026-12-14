@@ -435,10 +435,6 @@ function initSatireNewsTicker() {
   const block = headlines.join("   ❖   ") + "   ❖   ";
   tickerEl.textContent = block + block + block;
 }
-  const fullText = headlines.join("   ❖   ") + "   ❖   ";
-  tickerEl1.textContent = fullText;
-  tickerEl2.textContent = fullText;
-}
 
 // Loading Sequence & Launch
 window.addEventListener('load', () => {
