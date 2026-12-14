@@ -385,6 +385,10 @@ export function enterScene3GopalganjUTurn(playerPlane) {
   soundEngine.playTrack('audio3');
   state.scene = GAME_STATE.SCENE3_GOPALGANJ_UTURN;
   state.uTurnElapsed = 0;
+  state.audio4Triggered = false;
+  state.audio4StartElapsed = 0;
+  state.uTurnManeuverStarted = false;
+  state.uTurnManeuverStartElapsed = 0;
   state.uTurnStarted = true;
   state.flightProgress = 1.0;
 

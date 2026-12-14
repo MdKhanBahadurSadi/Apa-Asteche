@@ -274,7 +274,7 @@ function animate() {
     state.uTurnElapsed += dt;
 
     if (state.uTurnElapsed <= 20.0) {
-      // First 20 seconds: Swoop & loop over Gopalganj crowd while staying in view
+      // Phase 1 (0-20s): Gopalganj crowd cheering with audio3.ogg
       const circleAngle = state.uTurnElapsed * 0.42;
       playerPlane.group.position.x = GOPALGANJ_AIRPORT_X - 6 + Math.sin(circleAngle) * 12.5;
       playerPlane.group.position.y = 5.2 + Math.cos(circleAngle * 2.0) * 1.1;
@@ -297,30 +297,91 @@ function animate() {
       const lookY = THREE.MathUtils.lerp(-1.8, playerPlane.group.position.y, 0.45);
       camera.lookAt(lookX, lookY, 3.2);
     } else {
-      // After 20 seconds: Return flight to Delhi with chase camera following plane
-      playerPlane.group.rotation.y = Math.PI;
-      playerPlane.group.rotation.z = Math.sin(t * 4) * 0.05;
-      playerPlane.group.position.x -= 12.5 * dt;
-      playerPlane.group.position.y = 5.4 + Math.sin(t * 4.5) * 0.25;
-
-      if (playerPlane.apa && playerPlane.apa.head) {
-        playerPlane.apa.head.rotation.z = Math.sin(t * 5.5) * 0.14;
-        playerPlane.apa.head.rotation.x = 0.16 + Math.sin(t * 3.2) * 0.06;
+      // Phase 2 (>20s): Crowd cheering finishes -> audio4.mp3 starts playing
+      if (!state.audio4Triggered) {
+        state.audio4Triggered = true;
+        state.audio4StartElapsed = state.uTurnElapsed;
+        soundEngine.playTrack('audio4');
       }
 
-      if (state.smokeTimer <= 0) {
-        state.smokeTimer = 0.1;
-        spawnEngineSmoke(playerPlane.group.position);
-      }
-      state.smokeTimer -= dt;
+      const audio4Time = state.uTurnElapsed - state.audio4StartElapsed;
 
-      const planeCamX = playerPlane.group.position.x + 5.5;
-      const planeCamY = playerPlane.group.position.y + 2.2;
-      const planeCamZ = 22.5;
-      camera.position.x = THREE.MathUtils.lerp(camera.position.x, planeCamX, 1 - Math.exp(-5.0 * dt));
-      camera.position.y = THREE.MathUtils.lerp(camera.position.y, planeCamY, 1 - Math.exp(-5.0 * dt));
-      camera.position.z = THREE.MathUtils.lerp(camera.position.z, planeCamZ, 1 - Math.exp(-5.0 * dt));
-      camera.lookAt(playerPlane.group.position.x - 2.0, playerPlane.group.position.y, 0);
+      if (!soundEngine.isAudio4Finished()) {
+        // While audio4.mp3 is playing: Plane continues hovering/swooping, NOT U-turning yet!
+        const hoverAngle = audio4Time * 0.35;
+        playerPlane.group.position.x = GOPALGANJ_AIRPORT_X - 6 + Math.sin(hoverAngle) * 8.0;
+        playerPlane.group.position.y = 5.2 + Math.sin(hoverAngle * 1.5) * 0.6;
+        playerPlane.group.rotation.y = 0;
+        playerPlane.group.rotation.z = Math.sin(hoverAngle) * 0.12;
+
+        const crowdTargetX = GOPALGANJ_AIRPORT_X - 6;
+        const crowdTargetY = 3.2;
+        const crowdTargetZ = 26.0;
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, crowdTargetX, 1 - Math.exp(-4.5 * dt));
+        camera.position.y = THREE.MathUtils.lerp(camera.position.y, crowdTargetY, 1 - Math.exp(-4.5 * dt));
+        camera.position.z = THREE.MathUtils.lerp(camera.position.z, crowdTargetZ, 1 - Math.exp(-4.5 * dt));
+        camera.lookAt(playerPlane.group.position.x, playerPlane.group.position.y, 0);
+      } else {
+        // Phase 3: AFTER audio4.mp3 finishes -> NOW execute U-turn and fly back to Delhi!
+        if (!state.uTurnManeuverStarted) {
+          state.uTurnManeuverStarted = true;
+          state.uTurnManeuverStartElapsed = state.uTurnElapsed;
+        }
+
+        const turnTime = state.uTurnElapsed - state.uTurnManeuverStartElapsed;
+        const uDuration = 2.4;
+
+        if (turnTime <= uDuration) {
+          // Smooth 180-degree U-turn rotation maneuver
+          const uT = turnTime / uDuration;
+          playerPlane.group.rotation.y = THREE.MathUtils.lerp(0, Math.PI, uT);
+          playerPlane.group.rotation.z = Math.sin(uT * Math.PI) * 0.28;
+          playerPlane.group.position.x += Math.cos(uT * Math.PI) * 5.5 * dt;
+          playerPlane.group.position.y = 5.2 + Math.sin(uT * Math.PI * 2) * 0.65;
+        } else {
+          // Return flight heading back to Delhi & Landing at Delhi Airport
+          playerPlane.group.rotation.y = Math.PI;
+          playerPlane.group.rotation.z = Math.sin(t * 4) * 0.05;
+
+          const returnSpeed = 24.0;
+          playerPlane.group.position.x -= returnSpeed * dt;
+
+          // Smooth landing descent as plane approaches Delhi runway (x < 45)
+          if (playerPlane.group.position.x < 45) {
+            playerPlane.wheels.visible = true; // Deploy landing gear
+            const landProgress = THREE.MathUtils.clamp((45 - playerPlane.group.position.x) / 51, 0, 1);
+            playerPlane.group.position.y = THREE.MathUtils.lerp(5.4, -2.06, landProgress);
+            playerPlane.group.rotation.z = THREE.MathUtils.lerp(0.05, -0.06 * (1 - landProgress), landProgress);
+          } else {
+            playerPlane.group.position.y = 5.4 + Math.sin(t * 4.5) * 0.25;
+          }
+
+          if (playerPlane.apa && playerPlane.apa.head) {
+            playerPlane.apa.head.rotation.z = Math.sin(t * 5.5) * 0.14;
+            playerPlane.apa.head.rotation.x = 0.16 + Math.sin(t * 3.2) * 0.06;
+          }
+
+          if (state.smokeTimer <= 0) {
+            state.smokeTimer = 0.1;
+            spawnEngineSmoke(playerPlane.group.position);
+          }
+          state.smokeTimer -= dt;
+
+          // Touchdown at Delhi Airport -> Complete landing & reset to Scene 1 Delhi!
+          if (playerPlane.group.position.x <= -6.5) {
+            startScene1Delhi(playerPlane);
+          }
+        }
+
+        // Chase camera tracking returning airplane
+        const planeCamX = playerPlane.group.position.x + 5.5;
+        const planeCamY = playerPlane.group.position.y + 2.2;
+        const planeCamZ = 22.5;
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, planeCamX, 1 - Math.exp(-5.0 * dt));
+        camera.position.y = THREE.MathUtils.lerp(camera.position.y, planeCamY, 1 - Math.exp(-5.0 * dt));
+        camera.position.z = THREE.MathUtils.lerp(camera.position.z, planeCamZ, 1 - Math.exp(-5.0 * dt));
+        camera.lookAt(playerPlane.group.position.x - 2.0, playerPlane.group.position.y, 0);
+      }
     }
 
     const scene3OverlayEl = document.getElementById('scene3-overlay');
