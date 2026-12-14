@@ -127,18 +127,23 @@ html, body {
 
 /* Live Satirical News Ticker Infinite Scroll */
 @keyframes tickerMove {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
-.news-ticker-content {
-  display: inline-block;
+.news-ticker-wrapper {
+  display: flex;
   white-space: nowrap;
-  animation: tickerMove 55s linear infinite;
+  width: max-content;
+  animation: tickerMove 30s linear infinite;
   will-change: transform;
 }
 
-#live-news-ticker-bar:hover .news-ticker-content {
+.news-ticker-item {
+  white-space: nowrap;
+}
+
+#live-news-ticker-bar:hover .news-ticker-wrapper {
   animation-play-state: paused;
 }
 

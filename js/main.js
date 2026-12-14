@@ -421,16 +421,21 @@ window.addEventListener('resize', () => {
 
 // Live Satirical Breaking News Ticker Initializer
 function initSatireNewsTicker() {
-  const tickerEl = document.getElementById('news-ticker-text');
-  if (!tickerEl) return;
+  const tickerEl1 = document.getElementById('news-ticker-text-1');
+  const tickerEl2 = document.getElementById('news-ticker-text-2');
+  if (!tickerEl1 || !tickerEl2) return;
   const headlines = [
     "“ব্রেকিং নিউজ: গোপালগঞ্জে ৫০ মন মিষ্টি নষ্ট হওয়ার আশঙ্কায় মিষ্টি ব্যবসায়ীরা!”",
     "“গোপালগঞ্জ রানওয়েতে কর্মীরা ফুল হাতে দাঁড়িয়ে থাকতে থাকতে ক্লান্ত!”",
     "“দিল্লি এয়ারপোর্টে আপার লাগেজ হারিয়ে যাওয়ার ঘটনায় তদন্ত কমিটি গঠন!”",
     "“আপার ফ্লাইটের টিকিট কালোবাজারে ১০ গুণ দামে বিক্রি হচ্ছে!”",
-    "“দিল্লি এয়ারপোর্টে বিরিয়ানি পুনরায় গরম করার নির্দেশ!”"
+    "“দিল্লি এয়ারপোর্টে বিরিয়ানি পুনরায় গরম করার নির্দেশ!”",
+    "“গোপালগঞ্জবাসী ফুল ছিটিয়ে রাস্তা সাজিয়ে আপার অপেক্ষায় প্রহর গুনছে!”",
+    "“স্পেশাল ফ্লাইট সিকিউরিটিতে দিল্লিতে জারি হাই অ্যালার্ট!”"
   ];
-  tickerEl.textContent = headlines.join("   ❖   ") + "   ❖   " + headlines.join("   ❖   ");
+  const fullText = headlines.join("   ❖   ") + "   ❖   ";
+  tickerEl1.textContent = fullText;
+  tickerEl2.textContent = fullText;
 }
 
 // Loading Sequence & Launch
