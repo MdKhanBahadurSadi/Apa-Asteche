@@ -421,9 +421,8 @@ window.addEventListener('resize', () => {
 
 // Live Satirical Breaking News Ticker Initializer
 function initSatireNewsTicker() {
-  const tickerEl1 = document.getElementById('news-ticker-text-1');
-  const tickerEl2 = document.getElementById('news-ticker-text-2');
-  if (!tickerEl1 || !tickerEl2) return;
+  const tickerEl = document.getElementById('news-ticker-text');
+  if (!tickerEl) return;
   const headlines = [
     "“ব্রেকিং নিউজ: গোপালগঞ্জে ৫০ মন মিষ্টি নষ্ট হওয়ার আশঙ্কায় মিষ্টি ব্যবসায়ীরা!”",
     "“গোপালগঞ্জ রানওয়েতে কর্মীরা ফুল হাতে দাঁড়িয়ে থাকতে থাকতে ক্লান্ত!”",
@@ -433,6 +432,9 @@ function initSatireNewsTicker() {
     "“গোপালগঞ্জবাসী ফুল ছিটিয়ে রাস্তা সাজিয়ে আপার অপেক্ষায় প্রহর গুনছে!”",
     "“স্পেশাল ফ্লাইট সিকিউরিটিতে দিল্লিতে জারি হাই অ্যালার্ট!”"
   ];
+  const block = headlines.join("   ❖   ") + "   ❖   ";
+  tickerEl.textContent = block + block + block;
+}
   const fullText = headlines.join("   ❖   ") + "   ❖   ";
   tickerEl1.textContent = fullText;
   tickerEl2.textContent = fullText;

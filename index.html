@@ -279,7 +279,7 @@
        LIVE SATIRICAL BREAKING NEWS TICKER BAR (MASSIVE TV NEWS BANNER)
        ========================================================================= -->
   <div id="live-news-ticker-bar" class="fixed bottom-14 sm:bottom-16 left-0 right-0 z-20 pointer-events-none px-2 sm:px-6">
-    <div class="max-w-7xl mx-auto bg-slate-950/95 backdrop-blur-lg rounded-3xl border-4 border-red-500/80 shadow-[0_20px_60px_rgba(239,68,68,0.65)] flex items-center overflow-hidden h-16 sm:h-20 relative pointer-events-auto">
+    <div class="max-w-7xl mx-auto bg-slate-950/95 backdrop-blur-lg rounded-3xl border-4 border-red-500/80 shadow-[0_20px_60px_rgba(239,68,68,0.65)] flex items-center overflow-hidden h-16 sm:h-20 relative">
 
       <!-- Red Glowing LIVE Badge -->
       <div class="bg-gradient-to-r from-red-700 via-red-600 to-rose-600 text-white font-black text-lg sm:text-2xl px-6 sm:px-9 h-full flex items-center gap-3 shrink-0 shadow-xl uppercase tracking-wider z-10 border-r-2 border-white/30">
@@ -288,11 +288,10 @@
       </div>
 
       <!-- Scrolling News Ticker Track -->
-      <div class="flex-1 overflow-hidden relative h-full flex items-center">
-        <div class="news-ticker-wrapper flex items-center">
-          <div id="news-ticker-text-1" class="news-ticker-item font-bn text-xl sm:text-3xl font-black text-amber-300 pr-10 tracking-wide drop-shadow-lg shrink-0"></div>
-          <div id="news-ticker-text-2" class="news-ticker-item font-bn text-xl sm:text-3xl font-black text-amber-300 pr-10 tracking-wide drop-shadow-lg shrink-0"></div>
-        </div>
+      <div class="flex-1 overflow-hidden relative h-full flex items-center px-4">
+        <marquee id="news-ticker-text" scrollamount="7" direction="left" class="font-bn text-xl sm:text-3xl font-black text-amber-300 tracking-wide drop-shadow-lg w-full">
+          “ব্রেকিং নিউজ: গোপালগঞ্জে ৫০ মন মিষ্টি নষ্ট হওয়ার আশঙ্কায় মিষ্টি ব্যবসায়ীরা!” ❖ “গোপালগঞ্জ রানওয়েতে কর্মীরা ফুল হাতে দাঁড়িয়ে থাকতে থাকতে ক্লান্ত!” ❖ “দিল্লি এয়ারপোর্টে আপার লাগেজ হারিয়ে যাওয়ার ঘটনায় তদন্ত কমিটি গঠন!” ❖ “আপার ফ্লাইটের টিকিট কালোবাজারে ১০ গুণ দামে বিক্রি হচ্ছে!” ❖ “দিল্লি এয়ারপোর্টে বিরিয়ানি পুনরায় গরম করার নির্দেশ!”
+        </marquee>
       </div>
 
       <!-- Channel Tag Badge -->
