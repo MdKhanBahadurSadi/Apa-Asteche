@@ -94,7 +94,7 @@ scene.add(worldGroup);
 // ============================================================================
 // 3. REAL BANGLADESH & DELHI SATELLITE TERRAIN (10,000-FT AERIAL VIEW)
 // ============================================================================
-const TERRAIN_BOUNDS = { minX: -260, maxX: 580, minZ: -360, maxZ: 70 };
+const TERRAIN_BOUNDS = { minX: -260, maxX: 1100, minZ: -360, maxZ: 70 };
 const TERRAIN_W = TERRAIN_BOUNDS.maxX - TERRAIN_BOUNDS.minX;
 const TERRAIN_D = TERRAIN_BOUNDS.maxZ - TERRAIN_BOUNDS.minZ;
 const TERRAIN_CX = (TERRAIN_BOUNDS.minX + TERRAIN_BOUNDS.maxX) * 0.5;
@@ -162,7 +162,7 @@ terrainMesh.receiveShadow = true;
 worldGroup.add(terrainMesh);
 
 // Subtle parallax distant skyline ridge mesh behind main terrain
-const farRidgeGeo = new THREE.PlaneGeometry(860, 120, 64, 12);
+const farRidgeGeo = new THREE.PlaneGeometry(1600, 120, 96, 12);
 farRidgeGeo.rotateX(-Math.PI / 2);
 const frPos = farRidgeGeo.attributes.position;
 for (let i = 0; i < frPos.count; i++) {
@@ -180,7 +180,7 @@ export const distantParallaxLayer = new THREE.Mesh(
     metalness: 0.0
   })
 );
-distantParallaxLayer.position.set(105, -18, -345);
+distantParallaxLayer.position.set(420, -18, -345);
 worldGroup.add(distantParallaxLayer);
 
 // ============================================================================
@@ -418,14 +418,14 @@ buildAirportTerminal(
   worldGroup.add(dhakaMesh);
 
   // B) Small Bangladesh Villages (tiny tin/clay houses + ponds)
-  const houseCount = 340;
+  const houseCount = 1100;
   const houseGeo = new THREE.BoxGeometry(1, 1, 1);
   const houseMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.15 });
   const houseMesh = new THREE.InstancedMesh(houseGeo, houseMat, houseCount);
   houseMesh.castShadow = true;
   houseMesh.receiveShadow = true;
 
-  const pondCount = 60;
+  const pondCount = 180;
   const pondGeo = new THREE.PlaneGeometry(1, 1);
   pondGeo.rotateX(-Math.PI / 2);
   const pondMat = new THREE.MeshStandardMaterial({
@@ -439,8 +439,8 @@ buildAirportTerminal(
   let hIdx = 0;
   let pIdx = 0;
 
-  for (let v = 0; v < 58; v++) {
-    const vx = 58 + hash2D(v, 101) * 280;
+  for (let v = 0; v < 180; v++) {
+    const vx = 45 + hash2D(v, 101) * 720;
     const vz = -24 - hash2D(v, 202) * 195;
     // Skip Dhaka core & river channels
     if (vx > 134 && vx < 182 && vz < -70 && vz > -190) continue;
@@ -487,7 +487,7 @@ buildAirportTerminal(
   worldGroup.add(houseMesh, pondMesh);
 
   // C) Lush Trees across Bangladesh villages/fields & sparse dry trees in Delhi
-  const treeCount = 950;
+  const treeCount = 3200;
   const treeGeo = new THREE.DodecahedronGeometry(0.65, 1);
   const treeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 });
   const treeMesh = new THREE.InstancedMesh(treeGeo, treeMat, treeCount);
@@ -498,7 +498,7 @@ buildAirportTerminal(
   const delhiTreePalette = [0x4c5d2c, 0x5c6835, 0x3d5224];
   let tIdx = 0;
   for (let i = 0; i < treeCount; i++) {
-    const tx = -95 + hash2D(i, 701) * 520;
+    const tx = -95 + hash2D(i, 701) * 980;
     const tz = -18 - hash2D(i, 702) * 210;
 
     // Keep runways clear
@@ -698,8 +698,8 @@ function createVolumetricCloudCluster(x, y, z, scale, puffCount = 12, isPassThro
 }
 
 // Background & mid-distance volumetric cumulus clouds (multi-altitude, drifting)
-for (let c = 0; c < 34; c++) {
-  const cx = -60 + c * 11.5 + (hash2D(c, 5) - 0.5) * 6;
+for (let c = 0; c < 85; c++) {
+  const cx = -60 + c * 10.5 + (hash2D(c, 5) - 0.5) * 6;
   const cy = 2.0 + (c % 6) * 3.4 + hash2D(c, 9) * 2.2;
   const cz = -16 - (c % 5) * 22 - hash2D(c, 13) * 18;
   const sc = 0.9 + (c % 4) * 0.48;
@@ -708,24 +708,26 @@ for (let c = 0; c < 34; c++) {
 
 // Occasional low wispy clouds right in flight path (plane can fly through -> 1s whiteout)
 const flightCloudCoords = [
-  { x: 34, y: 5.5, z: -0.4, s: 1.05 },
-  { x: 68, y: 4.2, z: 0.2, s: 1.15 },
-  { x: 102, y: 6.4, z: -0.3, s: 1.1 },
-  { x: 138, y: 4.8, z: 0.3, s: 1.2 },
-  { x: 172, y: 6.0, z: -0.2, s: 1.08 }
+  { x: 50, y: 5.5, z: -0.4, s: 1.05 },
+  { x: 140, y: 4.2, z: 0.2, s: 1.15 },
+  { x: 250, y: 6.4, z: -0.3, s: 1.1 },
+  { x: 360, y: 4.8, z: 0.3, s: 1.2 },
+  { x: 480, y: 6.0, z: -0.2, s: 1.08 },
+  { x: 590, y: 5.2, z: 0.1, s: 1.12 },
+  { x: 690, y: 5.8, z: -0.3, s: 1.15 }
 ];
 flightCloudCoords.forEach((fc) => {
   createVolumetricCloudCluster(fc.x, fc.y, fc.z, fc.s, 10, true);
 });
 
 // Occasional thin fog patches plane flies through
-for (let f = 0; f < 10; f++) {
+for (let f = 0; f < 25; f++) {
   const quadGeo = new THREE.PlaneGeometry(14, 4.5);
   const count = quadGeo.attributes.position.count;
   quadGeo.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(count).fill(f * 3.7), 1));
   quadGeo.setAttribute('aShade', new THREE.BufferAttribute(new Float32Array(count).fill(0.15), 1));
   const fogMesh = new THREE.Mesh(quadGeo, cloudShaderSystem.material);
-  fogMesh.position.set(22 + f * 18, 2.2 + (f % 4) * 1.9, -2.5 + (f % 3) * 1.5);
+  fogMesh.position.set(22 + f * 28, 2.2 + (f % 4) * 1.9, -2.5 + (f % 3) * 1.5);
   worldGroup.add(fogMesh);
   fogPatches.push({ mesh: fogMesh, speed: 1.1 + (f % 3) * 0.35 });
 }

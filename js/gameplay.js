@@ -316,6 +316,7 @@ export function triggerObstacleCollision(obs, playerPlane) {
 }
 
 export function startScene1Delhi(playerPlane) {
+  soundEngine.playTrack('audio1');
   state.scene = GAME_STATE.SCENE1_DELHI;
   state.score = 0;
   state.lives = 3;
@@ -349,11 +350,13 @@ export const startFlightGame = startScene1Delhi;
 export function startScene2Flight(playerPlane) {
   soundEngine.ensureAudioContext();
   soundEngine.playTakeoffSound();
+  soundEngine.playTrack('audio2');
 
   state.scene = GAME_STATE.SCENE2_FLYING;
   state.flightProgress = 0;
   state.targetY = 3.8;
   state.velocityY = 0;
+  state.audio2EndedTimer = 0;
   state.uTurnStarted = false;
   state.confettiSpawned = false;
 

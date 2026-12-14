@@ -7,6 +7,17 @@ const THREE = window.THREE;
 export function initControls(playerPlane) {
   const canvasEl = document.getElementById('game-canvas');
 
+  let firstInteracted = false;
+  const handleFirstInteraction = () => {
+    if (firstInteracted) return;
+    firstInteracted = true;
+    soundEngine.ensureAudioContext();
+    soundEngine.playBgMusic();
+  };
+  window.addEventListener('pointerdown', handleFirstInteraction, { passive: true, once: true });
+  window.addEventListener('keydown', handleFirstInteraction, { passive: true, once: true });
+  window.addEventListener('click', handleFirstInteraction, { passive: true, once: true });
+
   window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowUp' || e.code === 'KeyW') {
       keys.up = true;
@@ -66,6 +77,7 @@ export function initControls(playerPlane) {
 
   // UI Buttons
   document.getElementById('btn-start-flight')?.addEventListener('click', () => {
+    soundEngine.ensureAudioContext();
     startScene2Flight(playerPlane);
   });
 

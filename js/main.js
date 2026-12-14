@@ -161,7 +161,9 @@ function animate() {
     const nextY = THREE.MathUtils.lerp(prevY, state.targetY, 1 - Math.exp(-9.5 * dt));
     state.velocityY = (nextY - prevY) / Math.max(dt, 0.001);
 
-    const forwardSpeed = state.boostActive ? 21.5 : 13.8;
+    const startX = -4;
+    const endX = GOPALGANJ_AIRPORT_X - 22;
+    const forwardSpeed = state.boostActive ? 21.5 : 14.2;
     const bobOffset = Math.sin(t * 5.2) * 0.14;
 
     playerPlane.group.position.x += forwardSpeed * dt;
@@ -182,8 +184,6 @@ function animate() {
       spawnEngineSmoke(playerPlane.group.position);
     }
 
-    const startX = -4;
-    const endX = 198;
     state.flightProgress = THREE.MathUtils.clamp(
       (playerPlane.group.position.x - startX) / (endX - startX),
       0,
@@ -262,7 +262,11 @@ function animate() {
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, 24.5, 1 - Math.exp(-5 * dt));
     camera.lookAt(camera.position.x + 1.5, camera.position.y - 0.5, 0);
 
-    if (playerPlane.group.position.x >= endX) {
+    if (soundEngine.isAudio2Finished()) {
+      state.audio2EndedTimer += dt;
+    }
+
+    if (playerPlane.group.position.x >= endX || state.audio2EndedTimer >= 3.0) {
       enterScene3GopalganjUTurn(playerPlane);
     }
   } else if (state.scene === GAME_STATE.SCENE3_GOPALGANJ_UTURN) {
