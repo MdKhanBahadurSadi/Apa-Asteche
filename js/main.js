@@ -299,11 +299,13 @@ function animate() {
       state.smokeTimer -= dt;
     }
 
-    const camFocusX = THREE.MathUtils.clamp(playerPlane.group.position.x, GOPALGANJ_AIRPORT_X - 24, GOPALGANJ_AIRPORT_X + 6);
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, camFocusX, 1 - Math.exp(-4.5 * dt));
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 3.8, 1 - Math.exp(-4.5 * dt));
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, 26.5, 1 - Math.exp(-4.5 * dt));
-    camera.lookAt(camera.position.x, 2.2, 1.0);
+    const crowdTargetX = GOPALGANJ_AIRPORT_X - 6;
+    const crowdTargetY = 2.4;
+    const crowdTargetZ = 14.5;
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, crowdTargetX, 1 - Math.exp(-4.5 * dt));
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, crowdTargetY, 1 - Math.exp(-4.5 * dt));
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, crowdTargetZ, 1 - Math.exp(-4.5 * dt));
+    camera.lookAt(GOPALGANJ_AIRPORT_X - 2, -1.8, 5.2);
 
     const scene3OverlayEl = document.getElementById('scene3-overlay');
     const finalScoreValueEl = document.getElementById('final-score-value');

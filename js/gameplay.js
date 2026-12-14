@@ -382,6 +382,7 @@ export function startScene2Flight(playerPlane) {
 
 export function enterScene3GopalganjUTurn(playerPlane) {
   if (state.scene === GAME_STATE.SCENE3_GOPALGANJ_UTURN) return;
+  soundEngine.playTrack('audio3');
   state.scene = GAME_STATE.SCENE3_GOPALGANJ_UTURN;
   state.uTurnElapsed = 0;
   state.uTurnStarted = true;
