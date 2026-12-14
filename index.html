@@ -81,7 +81,7 @@
           <div>
             <div class="text-xs sm:text-sm font-extrabold tracking-wide leading-none text-white flex items-center gap-1.5">
               <span>APA ASTECHE</span>
-              <span class="hidden md:inline text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold">SATIRE</span>
+              <span class="hidden md:inline text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold"></span>
             </div>
             <div class="text-[10px] text-slate-300 font-bn leading-tight hidden sm:block">
               নেভার ল্যান্ডিং ফ্লাইট এডিশন
@@ -89,32 +89,8 @@
           </div>
         </div>
 
-        <!-- Live Telemetry Pills (Score, Lives, Time of Day) -->
-        <div class="flex items-center gap-1.5 sm:gap-3">
-          <!-- Score -->
-          <div class="glass-pill rounded-2xl px-3 py-1.5 sm:py-2 flex items-center gap-1.5">
-            <span class="text-amber-400 text-sm sm:text-base">★</span>
-            <div>
-              <div class="text-[9px] uppercase tracking-wider text-slate-400 leading-none">Score</div>
-              <div id="hud-score" class="text-xs sm:text-base font-extrabold text-white leading-tight tabular-nums">0</div>
-            </div>
-          </div>
 
-          <!-- Lives (3 Hearts) -->
-          <div class="glass-pill rounded-2xl px-3 py-1.5 sm:py-2 flex items-center gap-1.5">
-            <div>
-              <div class="text-[9px] uppercase tracking-wider text-slate-400 leading-none text-center">Lives</div>
-              <div id="hud-lives" class="text-xs sm:text-sm font-bold leading-tight tracking-tight">
-                ❤️❤️❤️
-              </div>
-            </div>
-          </div>
 
-          <!-- Sky Phase Indicator -->
-          <div id="hud-sky-badge" class="hidden sm:flex glass-pill rounded-2xl px-3 py-2 items-center gap-1.5 text-xs font-semibold text-sky-200">
-            <span id="hud-sky-icon">☀️</span>
-            <span id="hud-sky-label">Daylight</span>
-          </div>
 
           <!-- Sound Toggle Button -->
           <button id="btn-sound-toggle" type="button" aria-label="Toggle Sound" class="btn-satire glass-pill rounded-2xl p-2 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-bold text-white hover:bg-white/15 cursor-pointer flex items-center gap-1.5">
@@ -296,7 +272,7 @@
 
       <!-- Channel Tag Badge -->
       <div class="hidden lg:flex bg-slate-900/95 text-amber-300 font-black text-xs sm:text-sm px-6 h-full items-center shrink-0 border-l-2 border-white/20 tracking-widest uppercase shadow-md">
-        📺 SATIRE NEWS 24/7
+        📺 APA NEWS 24/7
       </div>
     </div>
   </div>
@@ -304,23 +280,7 @@
   <!-- =========================================================================
        BOTTOM CONTROLS & BILINGUAL INSTRUCTIONS BAR
        ========================================================================= -->
-  <footer id="bottom-hud" class="fixed bottom-0 left-0 right-0 z-30 pointer-events-none px-3 sm:px-6 pb-3">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <!-- Bilingual Controls Caption -->
-      <div class="glass-pill rounded-2xl px-3.5 py-2 text-[11px] sm:text-xs text-slate-200 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-        <span><strong class="text-amber-300">Move:</strong> ↑/↓ or W/S or Drag</span>
-        <span class="hidden sm:inline text-white/25">|</span>
-        <span><strong class="text-emerald-300">Boost:</strong> Space / Tap Boost</span>
-        <span class="hidden md:inline text-white/25">|</span>
-        <span class="font-bn text-amber-200">উপরে-নিচে উড়ুন, বাধা এড়ান, পতাকা ও ফুল ধরুন!</span>
-      </div>
 
-      <!-- Mobile / Pointer Quick Boost Button (shown during Scene 2) -->
-      <button id="btn-mobile-boost" type="button" class="hidden pointer-events-auto btn-satire cursor-pointer rounded-2xl bg-amber-400 text-slate-950 font-black text-xs px-4 py-2 shadow-lg border border-amber-200">
-        ⚡ BOOST (SPACE)
-      </button>
-    </div>
-  </footer>
 
   <!-- Main ES6 Module Application Entry Point -->
   <script type="module" src="js/main.js"></script>
