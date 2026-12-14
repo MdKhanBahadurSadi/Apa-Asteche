@@ -273,20 +273,36 @@ function animate() {
     updateDayNightCycle(1.0, hudElements);
     state.uTurnElapsed += dt;
 
-    const uDuration = 2.4;
-    if (state.uTurnElapsed <= uDuration) {
-      const uT = state.uTurnElapsed / uDuration;
-      playerPlane.group.rotation.y = THREE.MathUtils.lerp(0, Math.PI, uT);
-      playerPlane.group.rotation.z = Math.sin(uT * Math.PI) * 0.28;
-      playerPlane.group.position.x += Math.cos(uT * Math.PI) * 5.5 * dt;
-      playerPlane.group.position.y = 5.2 + Math.sin(uT * Math.PI * 2) * 0.65;
+    if (state.uTurnElapsed <= 20.0) {
+      // First 20 seconds: Swoop & loop over Gopalganj crowd while staying in view
+      const circleAngle = state.uTurnElapsed * 0.42;
+      playerPlane.group.position.x = GOPALGANJ_AIRPORT_X - 6 + Math.sin(circleAngle) * 12.5;
+      playerPlane.group.position.y = 5.2 + Math.cos(circleAngle * 2.0) * 1.1;
+      playerPlane.group.rotation.y = Math.cos(circleAngle) >= 0 ? 0 : Math.PI;
+      playerPlane.group.rotation.z = Math.sin(circleAngle) * 0.22;
+
+      if (playerPlane.apa && playerPlane.apa.waveArm) {
+        playerPlane.apa.waveArm.rotation.z = -1.8 + Math.sin(t * 12) * 0.55;
+      }
+
+      // Camera wide angle framing BOTH the crowd on ground and the plane overhead
+      const crowdTargetX = GOPALGANJ_AIRPORT_X - 6;
+      const crowdTargetY = 3.2;
+      const crowdTargetZ = 26.0;
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, crowdTargetX, 1 - Math.exp(-4.5 * dt));
+      camera.position.y = THREE.MathUtils.lerp(camera.position.y, crowdTargetY, 1 - Math.exp(-4.5 * dt));
+      camera.position.z = THREE.MathUtils.lerp(camera.position.z, crowdTargetZ, 1 - Math.exp(-4.5 * dt));
+
+      const lookX = THREE.MathUtils.lerp(GOPALGANJ_AIRPORT_X - 2, playerPlane.group.position.x, 0.45);
+      const lookY = THREE.MathUtils.lerp(-1.8, playerPlane.group.position.y, 0.45);
+      camera.lookAt(lookX, lookY, 3.2);
     } else {
+      // After 20 seconds: Return flight to Delhi with chase camera following plane
       playerPlane.group.rotation.y = Math.PI;
       playerPlane.group.rotation.z = Math.sin(t * 4) * 0.05;
-      playerPlane.group.position.x -= 11.5 * dt;
+      playerPlane.group.position.x -= 12.5 * dt;
       playerPlane.group.position.y = 5.4 + Math.sin(t * 4.5) * 0.25;
 
-      // Sad / funny head movement for 3D APA character while returning to Delhi
       if (playerPlane.apa && playerPlane.apa.head) {
         playerPlane.apa.head.rotation.z = Math.sin(t * 5.5) * 0.14;
         playerPlane.apa.head.rotation.x = 0.16 + Math.sin(t * 3.2) * 0.06;
@@ -297,15 +313,15 @@ function animate() {
         spawnEngineSmoke(playerPlane.group.position);
       }
       state.smokeTimer -= dt;
-    }
 
-    const crowdTargetX = GOPALGANJ_AIRPORT_X - 6;
-    const crowdTargetY = 2.4;
-    const crowdTargetZ = 14.5;
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, crowdTargetX, 1 - Math.exp(-4.5 * dt));
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, crowdTargetY, 1 - Math.exp(-4.5 * dt));
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, crowdTargetZ, 1 - Math.exp(-4.5 * dt));
-    camera.lookAt(GOPALGANJ_AIRPORT_X - 2, -1.8, 5.2);
+      const planeCamX = playerPlane.group.position.x + 5.5;
+      const planeCamY = playerPlane.group.position.y + 2.2;
+      const planeCamZ = 22.5;
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, planeCamX, 1 - Math.exp(-5.0 * dt));
+      camera.position.y = THREE.MathUtils.lerp(camera.position.y, planeCamY, 1 - Math.exp(-5.0 * dt));
+      camera.position.z = THREE.MathUtils.lerp(camera.position.z, planeCamZ, 1 - Math.exp(-5.0 * dt));
+      camera.lookAt(playerPlane.group.position.x - 2.0, playerPlane.group.position.y, 0);
+    }
 
     const scene3OverlayEl = document.getElementById('scene3-overlay');
     const finalScoreValueEl = document.getElementById('final-score-value');

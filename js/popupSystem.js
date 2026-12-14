@@ -237,6 +237,8 @@ export class PopupSystem {
   }
 
   startSequence() {
+    // Temporarily disabled game end popup screen as requested by user
+    return;
     if (this.isActive) return;
     this.isActive = true;
     this.currentIndex = 0;
