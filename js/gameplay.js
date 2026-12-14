@@ -324,6 +324,8 @@ export function startScene1Delhi(playerPlane) {
   state.targetY = 3.5;
   state.velocityY = 0;
   state.uTurnElapsed = 0;
+  state.audio5Triggered = false;
+  state.audio5StartElapsed = 0;
   state.uTurnStarted = false;
   state.confettiSpawned = false;
 
@@ -387,6 +389,8 @@ export function enterScene3GopalganjUTurn(playerPlane) {
   state.uTurnElapsed = 0;
   state.audio4Triggered = false;
   state.audio4StartElapsed = 0;
+  state.audio5Triggered = false;
+  state.audio5StartElapsed = 0;
   state.uTurnManeuverStarted = false;
   state.uTurnManeuverStartElapsed = 0;
   state.uTurnStarted = true;

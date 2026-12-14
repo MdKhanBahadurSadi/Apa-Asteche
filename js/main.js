@@ -328,6 +328,12 @@ function animate() {
           state.uTurnManeuverStartElapsed = state.uTurnElapsed;
         }
 
+        if (!state.audio5Triggered) {
+          state.audio5Triggered = true;
+          state.audio5StartElapsed = state.uTurnElapsed;
+          soundEngine.playTrack('audio5');
+        }
+
         const turnTime = state.uTurnElapsed - state.uTurnManeuverStartElapsed;
         const uDuration = 2.4;
 
@@ -341,35 +347,43 @@ function animate() {
         } else {
           // Return flight heading back to Delhi & Landing at Delhi Airport
           playerPlane.group.rotation.y = Math.PI;
-          playerPlane.group.rotation.z = Math.sin(t * 4) * 0.05;
 
           const returnSpeed = 24.0;
-          playerPlane.group.position.x -= returnSpeed * dt;
+          if (playerPlane.group.position.x > -6.5) {
+            playerPlane.group.position.x -= returnSpeed * dt;
+            playerPlane.group.rotation.z = Math.sin(t * 4) * 0.05;
 
-          // Smooth landing descent as plane approaches Delhi runway (x < 45)
-          if (playerPlane.group.position.x < 45) {
-            playerPlane.wheels.visible = true; // Deploy landing gear
-            const landProgress = THREE.MathUtils.clamp((45 - playerPlane.group.position.x) / 51, 0, 1);
-            playerPlane.group.position.y = THREE.MathUtils.lerp(5.4, -2.06, landProgress);
-            playerPlane.group.rotation.z = THREE.MathUtils.lerp(0.05, -0.06 * (1 - landProgress), landProgress);
+            // Smooth landing descent as plane approaches Delhi runway (x < 45)
+            if (playerPlane.group.position.x < 45) {
+              playerPlane.wheels.visible = true; // Deploy landing gear
+              const landProgress = THREE.MathUtils.clamp((45 - playerPlane.group.position.x) / 51.5, 0, 1);
+              playerPlane.group.position.y = THREE.MathUtils.lerp(5.4, -2.06, landProgress);
+              playerPlane.group.rotation.z = THREE.MathUtils.lerp(0.05, -0.06 * (1 - landProgress), landProgress);
+            } else {
+              playerPlane.group.position.y = 5.4 + Math.sin(t * 4.5) * 0.25;
+            }
+
+            if (state.smokeTimer <= 0) {
+              state.smokeTimer = 0.1;
+              spawnEngineSmoke(playerPlane.group.position);
+            }
+            state.smokeTimer -= dt;
           } else {
-            playerPlane.group.position.y = 5.4 + Math.sin(t * 4.5) * 0.25;
+            // Touchdown & Parked at Delhi Airport!
+            playerPlane.group.position.x = -6.5;
+            playerPlane.group.position.y = -2.06;
+            playerPlane.group.rotation.set(0, 0, 0);
+            playerPlane.wheels.visible = true;
+
+            // Wait for audio5 to finish before transitioning to Scene 1 Delhi!
+            if (soundEngine.isAudio5Finished()) {
+              startScene1Delhi(playerPlane);
+            }
           }
 
           if (playerPlane.apa && playerPlane.apa.head) {
             playerPlane.apa.head.rotation.z = Math.sin(t * 5.5) * 0.14;
             playerPlane.apa.head.rotation.x = 0.16 + Math.sin(t * 3.2) * 0.06;
-          }
-
-          if (state.smokeTimer <= 0) {
-            state.smokeTimer = 0.1;
-            spawnEngineSmoke(playerPlane.group.position);
-          }
-          state.smokeTimer -= dt;
-
-          // Touchdown at Delhi Airport -> Complete landing & reset to Scene 1 Delhi!
-          if (playerPlane.group.position.x <= -6.5) {
-            startScene1Delhi(playerPlane);
           }
         }
 

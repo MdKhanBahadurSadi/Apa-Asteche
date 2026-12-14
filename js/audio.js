@@ -4,6 +4,9 @@ export class SoundEngine {
     this.soundEnabled = true;
     this.bgAudio1 = null;
     this.bgAudio2 = null;
+    this.bgAudio3 = null;
+    this.bgAudio4 = null;
+    this.bgAudio5 = null;
     this.currentTrack = null;
   }
 
@@ -41,6 +44,10 @@ export class SoundEngine {
       this.bgAudio4 = new Audio('audio/audio4.mp3');
       this.bgAudio4.loop = false;
     }
+    if (!this.bgAudio5) {
+      this.bgAudio5 = new Audio('audio/audio5.m4a');
+      this.bgAudio5.loop = false;
+    }
 
     if (trackName === 'audio1') {
       if (this.bgAudio1 && !this.bgAudio1.paused && this.currentTrack === 'audio1') {
@@ -49,6 +56,7 @@ export class SoundEngine {
       if (this.bgAudio2) this.bgAudio2.pause();
       if (this.bgAudio3) this.bgAudio3.pause();
       if (this.bgAudio4) this.bgAudio4.pause();
+      if (this.bgAudio5) this.bgAudio5.pause();
       this.currentTrack = 'audio1';
       this.bgAudio1.currentTime = 0;
       this.bgAudio1.play().catch(() => {});
@@ -59,6 +67,7 @@ export class SoundEngine {
       if (this.bgAudio1) this.bgAudio1.pause();
       if (this.bgAudio3) this.bgAudio3.pause();
       if (this.bgAudio4) this.bgAudio4.pause();
+      if (this.bgAudio5) this.bgAudio5.pause();
       this.currentTrack = 'audio2';
       this.bgAudio2.currentTime = 0;
       this.bgAudio2.play().catch(() => {});
@@ -69,6 +78,7 @@ export class SoundEngine {
       if (this.bgAudio1) this.bgAudio1.pause();
       if (this.bgAudio2) this.bgAudio2.pause();
       if (this.bgAudio4) this.bgAudio4.pause();
+      if (this.bgAudio5) this.bgAudio5.pause();
       this.currentTrack = 'audio3';
       this.bgAudio3.currentTime = 0;
       this.bgAudio3.play().catch(() => {});
@@ -79,9 +89,21 @@ export class SoundEngine {
       if (this.bgAudio1) this.bgAudio1.pause();
       if (this.bgAudio2) this.bgAudio2.pause();
       if (this.bgAudio3) this.bgAudio3.pause();
+      if (this.bgAudio5) this.bgAudio5.pause();
       this.currentTrack = 'audio4';
       this.bgAudio4.currentTime = 0;
       this.bgAudio4.play().catch(() => {});
+    } else if (trackName === 'audio5') {
+      if (this.bgAudio5 && !this.bgAudio5.paused && this.currentTrack === 'audio5') {
+        return;
+      }
+      if (this.bgAudio1) this.bgAudio1.pause();
+      if (this.bgAudio2) this.bgAudio2.pause();
+      if (this.bgAudio3) this.bgAudio3.pause();
+      if (this.bgAudio4) this.bgAudio4.pause();
+      this.currentTrack = 'audio5';
+      this.bgAudio5.currentTime = 0;
+      this.bgAudio5.play().catch(() => {});
     }
   }
 
@@ -112,6 +134,23 @@ export class SoundEngine {
     return false;
   }
 
+  getAudio5Duration() {
+    if (this.bgAudio5 && !isNaN(this.bgAudio5.duration) && this.bgAudio5.duration > 0) {
+      return this.bgAudio5.duration;
+    }
+    return 0;
+  }
+
+  isAudio5Finished() {
+    if (this.bgAudio5) {
+      if (this.bgAudio5.ended) return true;
+      if (!isNaN(this.bgAudio5.duration) && this.bgAudio5.duration > 0) {
+        return this.bgAudio5.currentTime >= (this.bgAudio5.duration - 0.2);
+      }
+    }
+    return false;
+  }
+
   playBgMusic() {
     if (!this.currentTrack) {
       this.playTrack('audio1');
@@ -125,6 +164,7 @@ export class SoundEngine {
     if (this.bgAudio2) this.bgAudio2.pause();
     if (this.bgAudio3) this.bgAudio3.pause();
     if (this.bgAudio4) this.bgAudio4.pause();
+    if (this.bgAudio5) this.bgAudio5.pause();
   }
 
   getAudio2Duration() {

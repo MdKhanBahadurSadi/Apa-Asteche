@@ -20,6 +20,8 @@ export const state = {
   audio2EndedTimer: 0,
   audio4Triggered: false,
   audio4StartElapsed: 0,
+  audio5Triggered: false,
+  audio5StartElapsed: 0,
   uTurnManeuverStarted: false,
   uTurnManeuverStartElapsed: 0,
   uTurnElapsed: 0,
