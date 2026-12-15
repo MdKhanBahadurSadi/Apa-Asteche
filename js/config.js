@@ -51,6 +51,6 @@ export const OBSTACLE_TYPES = [
   'DATE_POSTPONED'
 ];
 
-export const daySkyColor = new THREE.Color(0xe8a87c);
-export const sunsetSkyColor = new THREE.Color(0xe07b4f);
-export const nightSkyColor = new THREE.Color(0x3a486b);
+export const daySkyColor = new THREE.Color(0x38bdf8);
+export const sunsetSkyColor = new THREE.Color(0x60a5fa);
+export const nightSkyColor = new THREE.Color(0x1e293b);

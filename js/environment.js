@@ -35,8 +35,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.06;
 
 export const scene = new THREE.Scene();
-scene.background = daySkyColor.clone();
-scene.fog = new THREE.FogExp2(0xe8a87c, 0.0044);
+scene.background = new THREE.Color(0x38bdf8);
+scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0022);
 
 export const camera = new THREE.PerspectiveCamera(
   47,
@@ -62,13 +62,13 @@ export const sunSystem = createSunSystem(scene);
 // ============================================================================
 // 2. NATURAL GOLDEN HOUR LIGHTING (Directional Sun + Sky/Ground Hemisphere)
 // ============================================================================
-export const ambientLight = new THREE.AmbientLight(0xffe9cc, 0.24);
+export const ambientLight = new THREE.AmbientLight(0xffe9cc, 0.28);
 scene.add(ambientLight);
 
 export const hemiLight = new THREE.HemisphereLight(0x87ceeb, 0x2d5a27, 0.72);
 scene.add(hemiLight);
 
-export const dirLight = new THREE.DirectionalLight(0xffd9a0, 1.55);
+export const dirLight = new THREE.DirectionalLight(0xffd9a0, 1.25);
 dirLight.position.set(25, 24, -22);
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.width = 2048;
@@ -277,9 +277,10 @@ createAirportRunway(GOPALGANJ_AIRPORT_X, 68);
 const concreteTex = createConcreteTexture();
 concreteTex.repeat.set(2, 1);
 const concreteMat = new THREE.MeshStandardMaterial({
+  color: 0xf1f5f9,
   map: concreteTex,
-  roughness: 0.78,
-  metalness: 0.04
+  roughness: 0.85,
+  metalness: 0.02
 });
 
 export function buildAirportTerminal(xPos, signTextTop, signTextSub, accentMat, borderHex) {
@@ -856,22 +857,22 @@ export function spawnPaperShreds(centerX, centerY) {
 }
 
 // ============================================================================
-// 8. REALISTIC GOLDEN HOUR ATMOSPHERE & CLOUD WHITEOUT UPDATES
+// 8. REALISTIC NATURAL SKY ATMOSPHERE & CLOUD WHITEOUT UPDATES
 // ============================================================================
-const goldenTop = new THREE.Color(0x0b2d6b);
-const goldenMid = new THREE.Color(0x529be0);
-const goldenHor = new THREE.Color(0xff944d);
-const goldenFog = new THREE.Color(0xe8a87c);
+const goldenTop = new THREE.Color(0x1d4ed8); // Bright azure blue
+const goldenMid = new THREE.Color(0x38bdf8); // Bright sky blue
+const goldenHor = new THREE.Color(0xbae6fd); // Pale cyan horizon
+const goldenFog = new THREE.Color(0x7dd3fc); // Soft sky blue fog
 
-const sunsetTop = new THREE.Color(0x10204d);
-const sunsetMid = new THREE.Color(0x546fa8);
-const sunsetHor = new THREE.Color(0xfc783c);
-const sunsetFog = new THREE.Color(0xe07b4f);
+const sunsetTop = new THREE.Color(0x1e3a8a); // Royal blue
+const sunsetMid = new THREE.Color(0x60a5fa); // Sky blue
+const sunsetHor = new THREE.Color(0xfb923c); // Warm golden horizon
+const sunsetFog = new THREE.Color(0xfed7aa); // Warm haze
 
-const duskTop = new THREE.Color(0x09112b);
-const duskMid = new THREE.Color(0x283b6b);
-const duskHor = new THREE.Color(0xb85c4b);
-const duskFog = new THREE.Color(0x574c6b);
+const duskTop = new THREE.Color(0x0f172a); // Deep twilight navy
+const duskMid = new THREE.Color(0x334155); // Slate blue (no purple!)
+const duskHor = new THREE.Color(0xf97316); // Golden orange horizon
+const duskFog = new THREE.Color(0xfed7aa); // Soft warm haze
 
 let cloudWhiteoutTimer = 0;
 let cloudWhiteoutEl = null;
@@ -994,7 +995,7 @@ export function updateDayNightCycle(progress, hudElements = {}) {
 
     sunDirection.set(0.55, THREE.MathUtils.lerp(0.24, 0.18, t), -0.80).normalize();
     dirLight.color.setHex(0xffd9a0);
-    dirLight.intensity = 1.55;
+    dirLight.intensity = 1.25;
     hemiLight.intensity = 0.72;
     if (hudSkyIconEl) hudSkyIconEl.textContent = '🌤️';
     if (hudSkyLabelEl) hudSkyLabelEl.textContent = 'Golden Hour';
@@ -1008,7 +1009,7 @@ export function updateDayNightCycle(progress, hudElements = {}) {
 
     sunDirection.set(0.58, THREE.MathUtils.lerp(0.18, 0.11, t), -0.80).normalize();
     dirLight.color.setHex(0xffc988);
-    dirLight.intensity = THREE.MathUtils.lerp(1.55, 1.28, t);
+    dirLight.intensity = THREE.MathUtils.lerp(1.25, 1.05, t);
     hemiLight.intensity = THREE.MathUtils.lerp(0.72, 0.58, t);
     if (hudSkyIconEl) hudSkyIconEl.textContent = '🌅';
     if (hudSkyLabelEl) hudSkyLabelEl.textContent = '5 PM Sunset';
