@@ -227,33 +227,33 @@ export function createSunSystem(scene) {
       fog: false
     })
   );
-  sunCore.scale.set(22, 22, 1);
+  sunCore.scale.set(12, 12, 1);
 
   const sunHalo = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: haloTex,
       color: 0xffb366,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.45,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       fog: false
     })
   );
-  sunHalo.scale.set(68, 68, 1);
+  sunHalo.scale.set(38, 38, 1);
 
   const sunStreak = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: streakTex,
       color: 0xffd29d,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.30,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       fog: false
     })
   );
-  sunStreak.scale.set(96, 20, 1);
+  sunStreak.scale.set(50, 12, 1);
 
   sunGroup.add(sunHalo, sunStreak, sunCore);
   scene.add(sunGroup);

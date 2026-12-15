@@ -56,7 +56,7 @@ export const dofProcessor = createDoFPostProcessor(renderer, scene, camera);
 export const skyDome = createSkyDome();
 scene.add(skyDome.mesh);
 
-export const sunDirection = new THREE.Vector3(0.55, 0.22, -0.80).normalize();
+export const sunDirection = new THREE.Vector3(0.40, 0.48, -0.75).normalize();
 export const sunSystem = createSunSystem(scene);
 
 // ============================================================================
