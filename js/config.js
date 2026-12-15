@@ -12,6 +12,7 @@ export const state = {
   scene: GAME_STATE.SCENE1_DELHI,
   score: 0,
   lives: 3,
+  mamlaCount: 0,
   flightProgress: 0, // 0.0 to 1.0 from Delhi to Gopalganj
   targetY: 3.5,
   velocityY: 0,

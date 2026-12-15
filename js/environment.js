@@ -831,6 +831,30 @@ export function spawnConfettiBurst(centerX, centerY) {
   }
 }
 
+const paperShredGeo = new THREE.PlaneGeometry(0.28, 0.28);
+const paperShredMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+
+export function spawnPaperShreds(centerX, centerY) {
+  for (let i = 0; i < 35; i++) {
+    const piece = new THREE.Mesh(paperShredGeo, paperShredMat);
+    piece.position.set(
+      centerX + (Math.random() - 0.5) * 1.6,
+      centerY + (Math.random() - 0.5) * 1.6,
+      (Math.random() - 0.5) * 2.0
+    );
+    worldGroup.add(piece);
+    confettiParticles.push({
+      mesh: piece,
+      vx: (Math.random() - 0.5) * 9.0,
+      vy: (Math.random() - 0.5) * 7.0,
+      vz: (Math.random() - 0.5) * 7.0,
+      rx: (Math.random() - 0.5) * 14.0,
+      ry: (Math.random() - 0.5) * 14.0,
+      life: 2.2 + Math.random() * 1.5
+    });
+  }
+}
+
 // ============================================================================
 // 8. REALISTIC GOLDEN HOUR ATMOSPHERE & CLOUD WHITEOUT UPDATES
 // ============================================================================

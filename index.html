@@ -92,6 +92,14 @@
 
 
 
+          <!-- Mamla / Case Counter Badge -->
+          <div id="hud-mamla-container" class="glass-pill rounded-2xl px-3.5 py-2 flex items-center gap-2 border border-rose-500/40 bg-rose-950/50 shadow-md">
+            <span class="text-base">⚖️</span>
+            <div class="text-xs font-bold text-rose-200 font-bn">
+              নতুন মামলা: <span id="hud-mamla-count" class="text-amber-300 font-black text-sm sm:text-base">০</span> টি
+            </div>
+          </div>
+
           <!-- Sound Toggle Button -->
           <button id="btn-sound-toggle" type="button" aria-label="Toggle Sound" class="btn-satire glass-pill rounded-2xl p-2 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-bold text-white hover:bg-white/15 cursor-pointer flex items-center gap-1.5">
             <span id="sound-icon">🔊</span>
@@ -160,21 +168,22 @@
   </section>
 
   <!-- =========================================================================
-       COLLISION POPUP BANNER ("DATE CHANGED: 31 DECEMBER")
+       COLLISION POPUP BANNER ("LAWSUIT FILED: MAMLA COUNT")
        ========================================================================= -->
   <div id="collision-popup" class="hidden fixed top-1/2 left-1/2 z-40 pointer-events-none w-[90%] max-w-md text-center">
-    <div class="glass-card rounded-3xl px-5 py-4 border-2 border-rose-500/70 bg-rose-950/85 shadow-2xl">
-      <div class="text-xs font-black uppercase tracking-widest text-rose-300 mb-1">
-        ⚠️ TURBULENCE ALERT • COLLISION
+    <div class="glass-card rounded-3xl px-5 py-4 border-2 border-rose-500/80 bg-rose-950/90 shadow-2xl">
+      <div class="text-xs font-black uppercase tracking-widest text-rose-300 mb-1 flex items-center justify-center gap-1.5">
+        <span>⚖️</span>
+        <span>মামলা নোটিশ • LAWSUIT FILED</span>
       </div>
-      <div id="collision-obstacle-name" class="text-sm font-bold text-amber-200 mb-1">
-        PASSPORT CANCELLED
+      <div id="collision-obstacle-name" class="text-sm sm:text-base font-extrabold text-amber-200 mb-1 font-bn drop-shadow-md">
+        📄 তদন্ত কমিটি প্রতিবেদন জমা দিয়েছে!
       </div>
-      <div class="text-xl sm:text-2xl font-black text-white tracking-tight">
-        DATE CHANGED: <span class="text-amber-300">31 DECEMBER</span>
+      <div class="text-xl sm:text-2xl font-black text-white tracking-tight font-bn">
+        আপার বিরুদ্ধে <span class="text-amber-300 font-extrabold">নতুন মামলা দায়ের!</span>
       </div>
-      <div class="text-xs sm:text-sm font-bn text-rose-200 mt-1">
-        তারিখ পেছানো হলো! লাইফ কমে গেছে ১টি।
+      <div class="text-xs sm:text-sm font-bn text-rose-200 mt-1 font-semibold">
+        মোট দায়েরকৃত নতুন মামলা: <span id="popup-mamla-count-val" class="text-amber-300 font-black text-base">১</span> টি!
       </div>
     </div>
   </div>

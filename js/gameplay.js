@@ -1,6 +1,6 @@
 import { GAME_STATE, state } from './config.js';
 import { createSignTexture, matBDRed, matBDGreen, matGold } from './textures.js';
-import { worldGroup, spawnConfettiBurst } from './environment.js';
+import { worldGroup, spawnConfettiBurst, spawnPaperShreds } from './environment.js';
 import { soundEngine } from './audio.js';
 import { popupSystem } from './popupSystem.js';
 
@@ -26,23 +26,134 @@ export function createLabelSprite(text, bgHex, textHex) {
   return sprite;
 }
 
+export function createPaperAirplaneMesh() {
+  const group = new THREE.Group();
+
+  // Origami Paper Airplane Geometry
+  const geometry = new THREE.BufferGeometry();
+
+  const positions = new Float32Array([
+    // Top Left Wing (Nose, WingTipL, LeftFold)
+    2.2, 0.0, 0.0,
+    -1.6, 0.45, 2.4,
+    -1.5, 0.12, 0.6,
+
+    // Top Right Wing (Nose, RightFold, WingTipR)
+    2.2, 0.0, 0.0,
+    -1.5, 0.12, -0.6,
+    -1.6, 0.45, -2.4,
+
+    // Center Spine Left (Nose, LeftFold, TailSpine)
+    2.2, 0.0, 0.0,
+    -1.5, 0.12, 0.6,
+    -1.8, 0.22, 0.0,
+
+    // Center Spine Right (Nose, TailSpine, RightFold)
+    2.2, 0.0, 0.0,
+    -1.8, 0.22, 0.0,
+    -1.5, 0.12, -0.6,
+
+    // Keel Left (Nose, BottomKeel, LeftFold)
+    2.2, 0.0, 0.0,
+    -0.6, -0.65, 0.0,
+    -1.5, 0.12, 0.6,
+
+    // Keel Right (Nose, RightFold, BottomKeel)
+    2.2, 0.0, 0.0,
+    -1.5, 0.12, -0.6,
+    -0.6, -0.65, 0.0,
+
+    // Rear Closure Left (TailSpine, LeftFold, BottomKeel)
+    -1.8, 0.22, 0.0,
+    -1.5, 0.12, 0.6,
+    -0.6, -0.65, 0.0,
+
+    // Rear Closure Right (TailSpine, BottomKeel, RightFold)
+    -1.8, 0.22, 0.0,
+    -0.6, -0.65, 0.0,
+    -1.5, 0.12, -0.6,
+  ]);
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.computeVertexNormals();
+
+  const paperMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    roughness: 0.35,
+    metalness: 0.05,
+    side: THREE.DoubleSide
+  });
+
+  const planeMesh = new THREE.Mesh(geometry, paperMat);
+  group.add(planeMesh);
+
+  // Red/Gold Banner decal texture on top of wings: "তদন্ত কমিটি"
+  const bannerTex = createSignTexture({
+    width: 640,
+    height: 160,
+    bgTop: '#dc2626',
+    bgBottom: '#991b1b',
+    borderColor: '#facc15',
+    title: 'তদন্ত কমিটি',
+    subtitle: 'INVESTIGATION COMMITTEE',
+    titleColor: '#ffffff',
+    subtitleColor: '#fef08a',
+    titleFont: 'bold 62px "Hind Siliguri", sans-serif',
+    subtitleFont: 'bold 28px Poppins, sans-serif'
+  });
+
+  // Sprite label floating right above the paper plane
+  const labelSpriteMat = new THREE.SpriteMaterial({ map: bannerTex, transparent: true });
+  const labelSprite = new THREE.Sprite(labelSpriteMat);
+  labelSprite.scale.set(4.6, 1.15, 1);
+  labelSprite.position.set(0, 1.35, 0);
+  group.add(labelSprite);
+
+  // Small 3D banner plates attached onto left & right wings
+  const wingBannerGeo = new THREE.PlaneGeometry(1.6, 0.42);
+  const wingBannerMat = new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.DoubleSide });
+
+  const leftWingBanner = new THREE.Mesh(wingBannerGeo, wingBannerMat);
+  leftWingBanner.position.set(-0.2, 0.26, 1.1);
+  leftWingBanner.rotation.x = -Math.PI / 8;
+  leftWingBanner.rotation.y = Math.PI / 12;
+
+  const rightWingBanner = new THREE.Mesh(wingBannerGeo, wingBannerMat);
+  rightWingBanner.position.set(-0.2, 0.26, -1.1);
+  rightWingBanner.rotation.x = Math.PI / 8;
+  rightWingBanner.rotation.y = -Math.PI / 12;
+
+  group.add(leftWingBanner, rightWingBanner);
+
+  // Scale & Orient: The paper plane flies pointing LEFT (-X direction) towards player
+  group.rotation.y = Math.PI;
+
+  return group;
+}
+
 export function spawnObstacle(xSpawn) {
-  // Temporarily disabled obstacles as requested by user
-  return;
-  const types = ['PASSPORT_CANCELLED', 'BGB_CHECKPOST', 'VOICE_MESSAGE', 'DATE_POSTPONED'];
+  const types = ['PAPER_PLANE', 'PAPER_PLANE', 'PASSPORT_CANCELLED', 'DATE_POSTPONED'];
   const type = types[Math.floor(Math.random() * types.length)];
   const group = new THREE.Group();
 
   let labelText = '';
-  let halfW = 1.2;
+  let halfW = 1.6;
   let halfH = 1.2;
-  let mode = 'static';
-  let baseY = 3.5;
+  let mode = 'paper_plane';
+  let baseY = 2.0 + Math.random() * 5.5;
 
-  if (type === 'PASSPORT_CANCELLED') {
+  if (type === 'PAPER_PLANE') {
+    labelText = '📄 তদন্ত কমিটি (INVESTIGATION COMMITTEE)';
+    mode = 'paper_plane';
+    halfW = 1.8;
+    halfH = 1.35;
+
+    const paperPlaneMesh = createPaperAirplaneMesh();
+    group.add(paperPlaneMesh);
+  } else if (type === 'PASSPORT_CANCELLED') {
     labelText = 'PASSPORT CANCELLED';
     mode = 'falling';
-    baseY = 12.5;
+    baseY = 11.5;
     halfW = 1.35;
     halfH = 1.15;
 
@@ -57,53 +168,10 @@ export function spawnObstacle(xSpawn) {
     );
     stampHandle.position.y = 0.35;
     group.add(stampPad, stampHandle);
-  } else if (type === 'BGB_CHECKPOST') {
-    labelText = 'BGB CHECKPOST';
-    mode = 'rising';
-    baseY = -2.2;
-    halfW = 1.1;
-    halfH = 1.65;
 
-    const post = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.26, 0.32, 3.2, 12),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
-    );
-    post.position.y = 0;
-    const boom = new THREE.Mesh(
-      new THREE.BoxGeometry(2.3, 0.32, 0.28),
-      matBDRed
-    );
-    boom.position.set(0.6, 0.9, 0);
-    boom.rotation.z = -0.25;
-    group.add(post, boom);
-  } else if (type === 'VOICE_MESSAGE') {
-    labelText = 'VOICE MESSAGE';
-    mode = 'pushing';
-    baseY = 1.2 + Math.random() * 6.2;
-    halfW = 1.25;
-    halfH = 1.25;
-
-    const speakerBox = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 1.5, 1.1),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
-    );
-    const cone = new THREE.Mesh(
-      new THREE.ConeGeometry(1.05, 1.1, 18, 1, true),
-      new THREE.MeshStandardMaterial({
-        color: 0x38bdf8,
-        side: THREE.DoubleSide,
-        roughness: 0.3
-      })
-    );
-    cone.rotation.z = Math.PI / 2;
-    cone.position.x = -0.85;
-    const waveRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.95, 0.08, 10, 24, Math.PI),
-      new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
-    );
-    waveRing.rotation.z = Math.PI / 2;
-    waveRing.position.x = -1.65;
-    group.add(speakerBox, cone, waveRing);
+    const tagSprite = createLabelSprite(labelText, '#dc2626', '#ffffff');
+    tagSprite.position.set(0, halfH + 1.15, 0);
+    group.add(tagSprite);
   } else {
     labelText = 'DATE POSTPONED';
     mode = 'flutter';
@@ -131,11 +199,11 @@ export function spawnObstacle(xSpawn) {
     const topBind = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.36, 0.16), matBDRed);
     topBind.position.y = 0.85;
     group.add(page, topBind);
-  }
 
-  const tagSprite = createLabelSprite(labelText, '#dc2626', '#ffffff');
-  tagSprite.position.set(0, halfH + 1.15, 0);
-  group.add(tagSprite);
+    const tagSprite = createLabelSprite(labelText, '#dc2626', '#ffffff');
+    tagSprite.position.set(0, halfH + 1.15, 0);
+    group.add(tagSprite);
+  }
 
   group.position.set(xSpawn, baseY, 0);
   worldGroup.add(group);
@@ -217,9 +285,9 @@ export function clearDynamicEntities() {
 
 export function populateFlightCourse() {
   clearDynamicEntities();
-  for (let x = 14; x <= 192; x += 13.5) {
-    spawnObstacle(x + (Math.random() - 0.5) * 2.5);
-    spawnCollectible(x + 6.5 + (Math.random() - 0.5) * 2.0);
+  // Spawn paper planes only along mid-flight course (up to x = 680), leaving Gopalganj (x = 700 to 820+) completely clear!
+  for (let x = 30; x <= 680; x += 18) {
+    spawnObstacle(x + (Math.random() - 0.5) * 3.0);
   }
 }
 
@@ -248,12 +316,15 @@ export function getPlaneAABB(playerPlane) {
 }
 
 let popupTimeout = null;
-export function showDateChangedPopup(obstacleLabel) {
+export function showDateChangedPopup(obstacleLabel, mamlaCount = 1) {
   const collisionPopupEl = document.getElementById('collision-popup');
   const collisionObsNameEl = document.getElementById('collision-obstacle-name');
+  const popupMamlaValEl = document.getElementById('popup-mamla-count-val');
   if (!collisionPopupEl || !collisionObsNameEl) return;
 
   collisionObsNameEl.textContent = obstacleLabel;
+  if (popupMamlaValEl) popupMamlaValEl.textContent = mamlaCount.toString();
+
   collisionPopupEl.classList.remove('hidden');
   collisionPopupEl.classList.remove('date-changed-popup');
   void collisionPopupEl.offsetWidth;
@@ -262,17 +333,19 @@ export function showDateChangedPopup(obstacleLabel) {
   if (popupTimeout) clearTimeout(popupTimeout);
   popupTimeout = setTimeout(() => {
     collisionPopupEl.classList.add('hidden');
-  }, 1850);
+  }, 2000);
 }
 
 export function updateHUD() {
   const hudScoreEl = document.getElementById('hud-score');
   const hudLivesEl = document.getElementById('hud-lives');
+  const hudMamlaCountEl = document.getElementById('hud-mamla-count');
   const routeProgressFillEl = document.getElementById('route-progress-fill');
   const hudProgressPctEl = document.getElementById('hud-progress-pct');
   const hudFlightDateEl = document.getElementById('hud-flight-date');
 
   if (hudScoreEl) hudScoreEl.textContent = state.score.toString();
+  if (hudMamlaCountEl) hudMamlaCountEl.textContent = (state.mamlaCount || 0).toString();
 
   if (hudLivesEl) {
     let hearts = '';
@@ -297,22 +370,23 @@ export function updateHUD() {
 
 export function triggerObstacleCollision(obs, playerPlane) {
   obs.hitCooldown = 1.6;
-  state.lives = Math.max(0, state.lives - 1);
+  state.mamlaCount = (state.mamlaCount || 0) + 1;
   updateHUD();
   soundEngine.playHitSound();
+
+  if (obs.mode === 'paper_plane') {
+    spawnPaperShreds(obs.group.position.x, obs.group.position.y);
+    obs.group.visible = false;
+  }
 
   const gameContainerEl = document.body;
   gameContainerEl.classList.remove('shake-active');
   void gameContainerEl.offsetWidth;
   gameContainerEl.classList.add('shake-active');
 
-  showDateChangedPopup(obs.labelText);
+  showDateChangedPopup(obs.labelText, state.mamlaCount);
 
   state.velocityY = obs.mode === 'rising' ? 4.5 : -3.5;
-
-  if (state.lives <= 0 && state.scene === GAME_STATE.SCENE2_FLYING) {
-    enterScene3GopalganjUTurn(playerPlane);
-  }
 }
 
 export function startScene1Delhi(playerPlane) {
@@ -320,6 +394,7 @@ export function startScene1Delhi(playerPlane) {
   state.scene = GAME_STATE.SCENE1_DELHI;
   state.score = 0;
   state.lives = 3;
+  state.mamlaCount = 0;
   state.flightProgress = 0;
   state.targetY = 3.5;
   state.velocityY = 0;
@@ -384,6 +459,7 @@ export function startScene2Flight(playerPlane) {
 
 export function enterScene3GopalganjUTurn(playerPlane) {
   if (state.scene === GAME_STATE.SCENE3_GOPALGANJ_UTURN) return;
+  clearDynamicEntities(); // Clear all paper plane obstacles so Gopalganj is 100% free of investigation committees!
   soundEngine.playTrack('audio3');
   state.scene = GAME_STATE.SCENE3_GOPALGANJ_UTURN;
   state.uTurnElapsed = 0;

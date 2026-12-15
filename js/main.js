@@ -199,7 +199,26 @@ function animate() {
         obs.hitCooldown -= dt;
       }
 
-      if (obs.mode === 'falling') {
+      if (obs.mode === 'paper_plane') {
+        // Paper plane flying right-to-left towards oncoming player
+        obs.group.position.x -= 6.8 * dt;
+        obs.group.position.y = obs.baseY + Math.sin(t * 3.8 + obs.phase) * 1.5;
+        obs.group.rotation.z = Math.sin(t * 4.2 + obs.phase) * 0.15;
+        obs.group.rotation.x = Math.cos(t * 3.0 + obs.phase) * 0.18;
+
+        // Loop / respawn ahead if plane passes far behind player, but NEVER at or near Gopalganj (x >= 680)!
+        if (obs.group.position.x < playerPlane.group.position.x - 18) {
+          const nextSpawnX = playerPlane.group.position.x + 35 + Math.random() * 22;
+          if (nextSpawnX < 680) {
+            obs.group.position.x = nextSpawnX;
+            obs.group.position.y = 1.8 + Math.random() * 5.8;
+            obs.baseY = obs.group.position.y;
+            obs.group.visible = true;
+          } else {
+            obs.group.visible = false; // Hide investigation paper planes near Gopalganj!
+          }
+        }
+      } else if (obs.mode === 'falling') {
         obs.group.position.y -= 3.6 * dt;
         obs.group.rotation.z = Math.sin(t * 3 + obs.phase) * 0.25;
         if (obs.group.position.y < -1.8) {
@@ -218,7 +237,7 @@ function animate() {
         obs.group.rotation.z = Math.cos(t * 3.2 + obs.phase) * 0.2;
       }
 
-      if (obs.hitCooldown <= 0) {
+      if (obs.hitCooldown <= 0 && obs.group.visible) {
         const ox = obs.group.position.x;
         const oy = obs.group.position.y;
         const obsBox = {
