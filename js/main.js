@@ -292,8 +292,8 @@ function animate() {
     updateDayNightCycle(1.0, hudElements);
     state.uTurnElapsed += dt;
 
-    if (state.uTurnElapsed <= 35.0) {
-      // Phase 1 (0-35s): Gopalganj crowd cheering with audio3.ogg
+    if (state.uTurnElapsed <= 22.0) {
+      // Phase 1 (0-22s): Gopalganj crowd cheering with audio3.ogg
       const circleAngle = state.uTurnElapsed * 0.42;
       playerPlane.group.position.x = GOPALGANJ_AIRPORT_X - 6 + Math.sin(circleAngle) * 12.5;
       playerPlane.group.position.y = 5.2 + Math.cos(circleAngle * 2.0) * 1.1;
