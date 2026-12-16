@@ -162,46 +162,6 @@ export const POPUP_ITEMS = [
     emoji: '😤',
     svg: svgAngry,
     badgeColor: 'text-rose-300 bg-rose-500/20 border-rose-500/30'
-  },
-  {
-    id: 2,
-    title: 'দুলাভাইয়ের কথা মনে পড়ছে',
-    text: "দুলাভাই থাকলে বলতো, 'হাসিনা, এই ঠান্ডায় গোপালগঞ্জ যাইও না।' তাই আজ থাক।",
-    emoji: '🥺',
-    svg: svgEmotional,
-    badgeColor: 'text-sky-300 bg-sky-500/20 border-sky-500/30'
-  },
-  {
-    id: 3,
-    title: 'দিল্লিতে বিরিয়ানি রান্না হইছে!',
-    text: 'গোপালগঞ্জে গেলে তো ডিম-ভাত খাইতে হবে। দিল্লিতে আজ বিরিয়ানি, তাই ফ্লাইট ক্যানসেল।',
-    emoji: '😋',
-    svg: svgHungry,
-    badgeColor: 'text-amber-300 bg-amber-500/20 border-amber-500/30'
-  },
-  {
-    id: 4,
-    title: 'কর্মীরা বেশি চিল্লাইতেছে',
-    text: 'এতো চিল্লাইলে আমি যাবো না। একটু চুপ করলে ভেবে দেখবো।',
-    emoji: '🤫',
-    svg: svgAnnoyed,
-    badgeColor: 'text-purple-300 bg-purple-500/20 border-purple-500/30'
-  },
-  {
-    id: 5,
-    title: 'গোপালগঞ্জে অনেক ঠান্ডা!',
-    text: 'গোপালগঞ্জে এখন শীত পড়ছে, আমার ঠান্ডা লেগে যাবে। ৩১ ডিসেম্বর গরম পড়লে যাবো।',
-    emoji: '🥶',
-    svg: svgShivering,
-    badgeColor: 'text-cyan-300 bg-cyan-500/20 border-cyan-500/30'
-  },
-  {
-    id: 6,
-    title: 'আপা আসতেছে... (Loading...)',
-    text: '৯৮% Loading... বাকি ২% এর জন্য ২ বছর অপেক্ষা করুন।',
-    emoji: '😉',
-    svg: svgWinking,
-    badgeColor: 'text-emerald-300 bg-emerald-500/20 border-emerald-500/30'
   }
 ];
 
