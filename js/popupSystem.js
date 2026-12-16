@@ -157,8 +157,8 @@ const svgWinking = `<svg viewBox="0 0 160 160" class="w-28 h-28 sm:w-36 sm:h-36 
 export const POPUP_ITEMS = [
   {
     id: 1,
-    title: 'আপার মুড সুইং হইছে!',
-    text: 'আজকে আর গোপালগঞ্জ যাবো না, মন ভালো নাই। কালকে দেখা যাবে।',
+    title: 'আপার মুড সুইং হইছে।',
+    text: '২ জানুয়ারি থেকে নর্থ ওয়েস্টার্ন ইউনিভার্সিটির সেমিস্টার ফাইনাল। আপা এখন নেমে পড়লে পরীক্ষা পেছাতে পারে। আপা চায় না তার জন্য কারো কোনো ক্ষতি হোক',
     emoji: '😤',
     svg: svgAngry,
     badgeColor: 'text-rose-300 bg-rose-500/20 border-rose-500/30'
@@ -210,13 +210,15 @@ export class PopupSystem {
     this.currentIndex = 0;
     this.autoTimer = null;
     this.progressInterval = null;
-    this.timerMs = 10000; // 10 seconds auto-advance timer
+    this.timerMs = 8000; // 8 seconds auto-advance timer
     this.elapsedMs = 0;
     this.isActive = false;
+    this.hasFinishedSequence = false;
   }
 
   init(playerPlaneRef) {
     this.playerPlane = playerPlaneRef;
+    this.hasFinishedSequence = false;
 
     const btnNext = document.getElementById('btn-popup-next');
     if (btnNext) {
@@ -237,9 +239,7 @@ export class PopupSystem {
   }
 
   startSequence() {
-    // Temporarily disabled game end popup screen as requested by user
-    return;
-    if (this.isActive) return;
+    if (this.isActive || this.hasFinishedSequence) return;
     this.isActive = true;
     this.currentIndex = 0;
 
@@ -352,9 +352,9 @@ export class PopupSystem {
   }
 
   showFinalScreen() {
+    this.hasFinishedSequence = true;
     this.clearTimers();
     this.stopSequence();
-    startScene1Delhi(this.playerPlane);
   }
 }
 

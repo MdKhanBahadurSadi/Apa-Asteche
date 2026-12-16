@@ -406,6 +406,7 @@ export function startScene1Delhi(playerPlane) {
 
   clearDynamicEntities();
   popupSystem.stopSequence();
+  popupSystem.hasFinishedSequence = false;
 
   if (playerPlane) {
     playerPlane.group.rotation.set(0, 0, 0);
